@@ -1,0 +1,174 @@
+import { useState, useRef, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { AlertCircle } from 'lucide-react'
+import { productDetail } from '../data/menu'
+import { ProductHero } from '../components/product/ProductHero'
+import { ProductScrollHeader } from '../components/product/ProductScrollHeader'
+import { ProductSearch } from '../components/product/ProductSearch'
+import { ProductOptionGroup } from '../components/product/ProductOptionGroup'
+import { ObservationCard } from '../components/product/ObservationCard'
+import { ProductBottomBar } from '../components/product/ProductBottomBar'
+import { ConfirmAddSheet } from '../components/product/ConfirmAddSheet'
+import { useCart } from '../context/CartContext'
+
+const parseBRL = (s) => parseFloat(String(s).replace('.', '').replace(',', '.')) || 0
+const formatBRL = (n) => n.toFixed(2).replace('.', ',')
+
+export function Produto() {
+  const navigate = useNavigate()
+  const { addItem } = useCart()
+  const product = productDetail
+
+  const [selected, setSelected] = useState({})
+  const [observation, setObservation] = useState('')
+  const [search, setSearch] = useState('')
+  const [showScrollHeader, setShowScrollHeader] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [toast, setToast] = useState(null)
+  const [shakeGroupId, setShakeGroupId] = useState(null)
+  const heroRef = useRef(null)
+  const groupRefs = useRef({})
+
+  const toggle = (group, optionId) => {
+    setSelected((prev) => {
+      const cur = prev[group.id] || []
+      if (cur.includes(optionId)) {
+        return { ...prev, [group.id]: cur.filter((x) => x !== optionId) }
+      }
+      if (cur.length >= group.max) {
+        return group.max === 1 ? { ...prev, [group.id]: [optionId] } : prev
+      }
+      return { ...prev, [group.id]: [...cur, optionId] }
+    })
+  }
+
+  // Total = preço base + adicionais selecionados
+  const selectedOptions = product.optionGroups.flatMap((g) =>
+    (selected[g.id] || []).map((id) => g.options.find((o) => o.id === id)).filter(Boolean)
+  )
+  const total = parseBRL(product.price) + selectedOptions.reduce((sum, o) => sum + parseBRL(o.price), 0)
+
+  const requiredMet = product.optionGroups
+    .filter((g) => g.required)
+    .every((g) => (selected[g.id] || []).length >= g.min)
+
+  // Auto-fecha o toast
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(null), 3500)
+    return () => clearTimeout(id)
+  }, [toast])
+
+  const extrasTotal = selectedOptions.reduce((sum, o) => sum + parseBRL(o.price), 0)
+
+  const buildCartItem = (qty, obs) => ({
+    productId: product.id,
+    name: product.name,
+    image: product.image,
+    unitPrice: parseBRL(product.price) + extrasTotal,
+    oldUnitPrice: product.oldPrice ? parseBRL(product.oldPrice) + extrasTotal : undefined,
+    qty,
+    observation: obs,
+    options: product.optionGroups
+      .map((g) => ({
+        groupName: g.name,
+        items: (selected[g.id] || [])
+          .map((id) => g.options.find((o) => o.id === id))
+          .filter(Boolean)
+          .map((o) => ({ qty: 1, name: o.name })),
+      }))
+      .filter((g) => g.items.length),
+  })
+
+  const handleAdd = (qty, obs, goToCart) => {
+    addItem(buildCartItem(qty, obs))
+    setConfirmOpen(false)
+    navigate(goToCart ? '/carrinho' : '/')
+  }
+
+  const handleSubmit = () => {
+    if (requiredMet) {
+      setConfirmOpen(true)
+      return
+    }
+    // Encontra o primeiro grupo obrigatório não atendido
+    const firstUnmet = product.optionGroups.find(
+      (g) => g.required && (selected[g.id] || []).length < g.min
+    )
+    if (!firstUnmet) return
+
+    const el = groupRefs.current[firstUnmet.id]
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+
+    setShakeGroupId(firstUnmet.id)
+    setTimeout(() => setShakeGroupId(null), 600)
+
+    setToast(`Escolha pelo menos ${firstUnmet.min} item em "${firstUnmet.name}" para continuar`)
+  }
+
+  // Header de scroll aparece quando o hero sai da tela
+  useEffect(() => {
+    const el = heroRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowScrollHeader(!entry.isIntersecting),
+      { rootMargin: '-60px 0px 0px 0px', threshold: 0 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  const filterOptions = (group) => {
+    if (!search.trim()) return group
+    const q = search.toLowerCase()
+    return { ...group, options: group.options.filter((o) => o.name.toLowerCase().includes(q)) }
+  }
+
+  return (
+    <div className="max-w-[440px] mx-auto bg-neutral-100 min-h-screen relative">
+      <ProductScrollHeader product={product} show={showScrollHeader} onBack={() => navigate(-1)} />
+
+      <div ref={heroRef}>
+        <ProductHero product={product} onBack={() => navigate(-1)} />
+      </div>
+
+      <ProductSearch value={search} onChange={setSearch} />
+
+      <main className="pb-28 flex flex-col gap-2">
+        {product.optionGroups.map((group) => (
+          <ProductOptionGroup
+            key={group.id}
+            group={filterOptions(group)}
+            selectedIds={selected[group.id] || []}
+            onToggle={toggle}
+            innerRef={(el) => { groupRefs.current[group.id] = el }}
+            shake={shakeGroupId === group.id}
+          />
+        ))}
+
+        <ObservationCard value={observation} onChange={setObservation} />
+      </main>
+
+      <ProductBottomBar total={formatBRL(total)} enabled={requiredMet} onSubmit={handleSubmit} />
+
+      <ConfirmAddSheet
+        open={confirmOpen}
+        productName={product.name}
+        initialObs={observation}
+        onClose={() => setConfirmOpen(false)}
+        onContinue={(qty, obs) => handleAdd(qty, obs, false)}
+        onGoToCart={(qty, obs) => handleAdd(qty, obs, true)}
+      />
+
+      {/* Toast de ajuda */}
+      {toast && (
+        <div className="fixed bottom-[96px] left-1/2 -translate-x-1/2 z-50 w-[calc(100%-32px)] max-w-[408px] animate-toast-in">
+          <div className="flex items-center gap-2 bg-neutral-900 text-white rounded-xl px-4 py-3 shadow-lg">
+            <AlertCircle size={18} className="shrink-0 text-white" />
+            <span className="font-brand text-[13px] leading-snug">{toast}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
