@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { useOrder } from '../context/OrderContext'
 import { LoadingScreen } from '../components/checkout/LoadingScreen'
@@ -34,6 +34,7 @@ function Field({ label, active, children }) {
 
 export function Identificacao() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { setCustomer } = useOrder()
 
   const [phone, setPhone] = useState('')
@@ -71,7 +72,7 @@ export function Identificacao() {
     setPhase('saving')
     setTimeout(() => {
       setCustomer({ name: name.trim(), phone })
-      navigate('/checkout')
+      navigate(searchParams.get('returnTo') || '/checkout')
     }, 1600)
   }
 

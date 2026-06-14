@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronDown, ChevronUp, Tag, Info, DollarSign } from 'lucide-react'
 import { BottomNav } from '../components/home/BottomNav'
+import { useOrder } from '../context/OrderContext'
 
 // ─── dados ──────────────────────────────────────────────────────────────────
 
@@ -88,10 +89,10 @@ const paymentIcons = [
 
 // ─── sub-componentes ─────────────────────────────────────────────────────────
 
-function Accordion({ title, children }) {
+function Accordion({ title, children, className = '' }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="bg-white rounded-xl overflow-hidden">
+    <div className={`bg-white rounded-xl overflow-hidden ${className}`}>
       <button
         onClick={() => setOpen((v) => !v)}
         className="w-full flex items-center justify-between px-4 py-4"
@@ -182,22 +183,24 @@ function CashbackTab() {
   return (
     <div className="flex flex-col pb-28">
       {/* banner roxo */}
-      <div className="bg-cashback px-4 pt-5 pb-10 flex items-start justify-between">
+      <div className="bg-cashback px-4 pt-8 pb-10 flex items-start justify-between">
         <div>
           <p className="font-brand font-bold text-[24px] text-white leading-none">R$ 46,80</p>
           <p className="font-brand text-[13px] text-white/80 mt-1">Saldo cashback disponível</p>
         </div>
-        <span className="flex items-center gap-1.5 bg-white/20 rounded-full px-3 py-1.5">
-          <DollarSign size={13} className="text-white" />
-          <span className="font-brand font-bold text-[12px] text-white">3% de cashback</span>
+        <span className="flex items-center gap-1.5 rounded-full px-2 py-1.5" style={{ backgroundColor: 'rgba(42,42,42,0.5)' }}>
+          <span className="w-5 h-5 rounded-full bg-cashback flex items-center justify-center shrink-0">
+            <DollarSign size={11} strokeWidth={2.5} className="text-white" />
+          </span>
+          <span className="font-brand font-bold text-[12px] text-white pr-1">3% de cashback</span>
         </span>
       </div>
 
       {/* conteúdo sobre o banner */}
-      <div className="flex flex-col gap-3 px-4 -mt-6">
+      <div className="flex flex-col gap-3 -mt-6">
 
         {/* card pagamento online */}
-        <div className="bg-white rounded-xl px-4 py-5 flex flex-col items-center gap-3">
+        <div className="bg-white rounded-[24px] w-full px-4 py-5 flex flex-col items-center gap-3">
           <div className="flex items-center gap-2">
             {paymentIcons.map((p) => (
               <img key={p.alt} src={p.src} alt={p.alt} className="h-6 w-auto" />
@@ -210,7 +213,7 @@ function CashbackTab() {
         </div>
 
         {/* toggle usar cashback */}
-        <div className="bg-white rounded-xl px-4 py-4 flex items-center justify-between gap-4">
+        <div className="bg-white rounded-xl mx-4 px-4 py-4 flex items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-brand font-semibold text-[14px] text-neutral-900">Usar cashback</span>
@@ -220,21 +223,21 @@ function CashbackTab() {
           </div>
           <button
             onClick={() => setUsarCashback((v) => !v)}
-            className={`relative w-12 h-7 rounded-full transition-colors shrink-0 ${usarCashback ? 'bg-cashback' : 'bg-neutral-300'}`}
+            className={`relative inline-flex items-center w-[44px] h-[24px] rounded-full transition-colors shrink-0 ${usarCashback ? 'bg-cashback' : 'bg-neutral-300'}`}
           >
             <span
-              className={`absolute top-0.5 w-6 h-6 bg-white rounded-full shadow transition-transform ${usarCashback ? 'translate-x-[22px]' : 'translate-x-0.5'}`}
+              className={`inline-block w-5 h-5 bg-white rounded-full shadow transition-transform ${usarCashback ? 'translate-x-[22px]' : 'translate-x-[2px]'}`}
             />
           </button>
         </div>
 
         {/* Regras de uso */}
-        <Accordion title="Regras de uso">
+        <Accordion title="Regras de uso" className="mx-4">
           <BulletList items={regrasUso} />
         </Accordion>
 
         {/* Perguntas frequentes */}
-        <Accordion title="Perguntas frequentes">
+        <Accordion title="Perguntas frequentes" className="mx-4">
           <div className="flex flex-col gap-5">
             {faq.map((item, i) => (
               <div key={i}>
@@ -254,47 +257,46 @@ function CashbackTab() {
 
 function CompreGanheMaisTab() {
   return (
-    <div className="flex flex-col pb-28">
+    <div className="flex flex-col min-h-full">
       {/* banner vermelho */}
-      <div className="bg-primary px-4 pt-5 pb-10">
+      <div className="bg-primary px-4 pt-8 pb-10 shrink-0">
         <p className="font-brand font-extrabold text-[22px] text-white leading-tight">Compre+Ganhe+</p>
         <p className="font-brand text-[13px] text-white/90 mt-1">Quanto mais você compra mais você ganha</p>
       </div>
 
-      <div className="flex flex-col gap-3 px-4 -mt-6">
-
-        {/* regra */}
-        <div className="bg-white rounded-xl px-4 py-4">
+      <div className="flex-1 flex flex-col -mt-6">
+        <div className="flex-1 bg-white rounded-t-[24px] w-full px-4 py-5 pb-28 flex flex-col gap-4">
+          {/* regra */}
           <p className="font-brand font-bold text-[14px] text-neutral-900">Compre e ganhe 10% de desconto</p>
-        </div>
 
-        {/* condição */}
-        <div className="bg-white rounded-xl px-4 py-4">
-          <p className="font-brand text-[13px] text-neutral-700 mb-2">Ao comprar R$ 25,00 nas categorias:</p>
-          <BulletList items={['Mais pedidos', 'Sobremesas']} />
-        </div>
+          <div className="h-px bg-neutral-100 -mx-4 w-[calc(100%+32px)]" />
 
-        {/* produtos */}
-        <div>
-          <p className="font-brand text-[13px] text-neutral-700 mb-3">Você ganha desconto nos produtos:</p>
-          <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
-            {compreProdutos.map((p) => (
-              <div
-                key={p.name}
-                className={`shrink-0 w-[120px] bg-white rounded-xl overflow-hidden ${p.highlight ? 'ring-2 ring-primary' : ''}`}
-              >
-                <div className="w-full h-[90px] bg-neutral-100 overflow-hidden">
-                  <img src={p.img} alt={p.name} className="w-full h-full object-cover" />
+          {/* condição */}
+          <div>
+            <p className="font-brand text-[13px] text-neutral-700 mb-2">Ao comprar R$ 25,00 nas categorias:</p>
+            <BulletList items={['Mais pedidos', 'Sobremesas']} />
+          </div>
+
+          <div className="h-px bg-neutral-100 -mx-4 w-[calc(100%+32px)]" />
+
+          {/* produtos */}
+          <div>
+            <p className="font-brand text-[13px] text-neutral-700 mb-3">Você ganha desconto nos produtos:</p>
+            <div className="flex gap-4 overflow-x-auto hide-scrollbar pb-2 -mx-4 px-4">
+              {compreProdutos.map((p) => (
+                <div key={p.name} className="flex flex-col gap-2 w-[92px] shrink-0">
+                  <div className={`relative w-[92px] h-[92px] rounded-lg overflow-hidden bg-neutral-100 ${p.highlight ? 'ring-2 ring-primary' : 'border border-neutral-100'}`}>
+                    <img src={p.img} alt={p.name} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex flex-col gap-1 w-[92px]">
+                    <p className="font-brand font-semibold text-[12px] leading-[13px] text-neutral-900 line-clamp-2">{p.name}</p>
+                    <span className="font-brand font-semibold text-[14px] leading-none text-neutral-900">{p.price}</span>
+                  </div>
                 </div>
-                <div className="px-2 py-2">
-                  <p className="font-brand font-medium text-[12px] text-neutral-900 leading-tight">{p.name}</p>
-                  <p className="font-brand font-bold text-[12px] text-neutral-900 mt-0.5">{p.price}</p>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
-
       </div>
     </div>
   )
@@ -310,7 +312,9 @@ const TABS = [
 
 export function Promos() {
   const navigate = useNavigate()
+  const { customer } = useOrder()
   const [tab, setTab] = useState('cupons')
+  const isIdentified = customer.name && customer.phone
 
   return (
     <div className="max-w-[440px] mx-auto bg-neutral-100 min-h-screen flex flex-col">
@@ -340,21 +344,23 @@ export function Promos() {
       </div>
 
       {/* conteúdo scrollável */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto flex flex-col">
         {tab === 'cupons'    && <CuponsTab />}
         {tab === 'cashback'  && <CashbackTab />}
         {tab === 'compre'    && <CompreGanheMaisTab />}
       </div>
 
-      {/* botão identificar */}
-      <div className="fixed bottom-[56px] left-1/2 -translate-x-1/2 w-full max-w-[440px] z-20 bg-white border-t border-neutral-100 p-4">
-        <button
-          onClick={() => navigate('/identificacao')}
-          className="w-full flex items-center justify-center py-4 rounded-lg bg-primary text-white font-brand font-bold text-[14px] active:scale-[0.99] transition-transform"
-        >
-          Identifique-se
-        </button>
-      </div>
+      {/* botão identificar — só aparece se não identificado */}
+      {!isIdentified && (
+        <div className="fixed bottom-[56px] left-1/2 -translate-x-1/2 w-full max-w-[440px] z-20 bg-white border-t border-neutral-100 p-4">
+          <button
+            onClick={() => navigate('/identificacao?returnTo=/promos')}
+            className="w-full flex items-center justify-center py-4 rounded-lg bg-primary text-white font-brand font-bold text-[14px] active:scale-[0.99] transition-transform"
+          >
+            Identifique-se
+          </button>
+        </div>
+      )}
 
       <BottomNav />
     </div>

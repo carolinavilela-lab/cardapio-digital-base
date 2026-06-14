@@ -3,7 +3,17 @@ import { createContext, useContext, useState } from 'react'
 const OrderContext = createContext(null)
 
 export function OrderProvider({ children }) {
-  const [customer, setCustomer] = useState({ name: '', phone: '' })
+  const [customer, setCustomerState] = useState(() => {
+    try {
+      const saved = localStorage.getItem('customer')
+      return saved ? JSON.parse(saved) : { name: '', phone: '' }
+    } catch { return { name: '', phone: '' } }
+  })
+
+  const setCustomer = (c) => {
+    setCustomerState(c)
+    try { localStorage.setItem('customer', JSON.stringify(c)) } catch {}
+  }
   const [delivery, setDelivery] = useState({ type: 'delivery', address: '' })
   const [payment, setPayment] = useState({ method: '' })
   const [orderId, setOrderId] = useState(null)
@@ -13,7 +23,8 @@ export function OrderProvider({ children }) {
   const [cashbackEarned, setCashbackEarned] = useState(0) // cashback a receber
 
   const reset = () => {
-    setCustomer({ name: '', phone: '' })
+    setCustomerState({ name: '', phone: '' })
+    try { localStorage.removeItem('customer') } catch {}
     setDelivery({ type: 'delivery', address: '' })
     setPayment({ method: '' })
     setOrderId(null)
