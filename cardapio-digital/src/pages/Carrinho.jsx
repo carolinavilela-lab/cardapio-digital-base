@@ -42,7 +42,7 @@ export function Carrinho() {
           <h1 className="flex-1 font-brand font-semibold text-[16px] leading-none text-neutral-900">Carrinho</h1>
           <div className="flex items-center gap-1 shrink-0">
             <TagDiscount value="25" />
-            <TagCashback value="5" />
+            <TagCashback value="3" />
           </div>
         </div>
       </header>
