@@ -24,7 +24,7 @@ const cupons = [
   {
     id: 'nupay',
     icon: '/icons/nubank.svg',
-    iconBg: '#820AD1',
+    iconBg: '#E8D5F5',
     title: 'Desconto de R$ 5,00',
     subtitle: 'Pagando com NuPay você ganha desconto',
     code: 'NUPAY5',
@@ -141,11 +141,11 @@ function CuponsTab() {
               >
                 {/* ícone */}
                 <span
-                  className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                  className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
                   style={{ backgroundColor: c.iconBg }}
                 >
                   {c.icon ? (
-                    <img src={c.icon} alt="" className="w-5 h-5" />
+                    <img src={c.icon} alt="" className="w-6 h-6" />
                   ) : (
                     <Tag size={18} className="text-primary" />
                   )}
@@ -255,9 +255,9 @@ function CashbackTab() {
   )
 }
 
-function CompreGanheMaisTab() {
+function CompreGanheMaisTab({ isIdentified }) {
   return (
-    <div className="flex flex-col min-h-full">
+    <div className="flex flex-col" style={{ minHeight: 'calc(100vh - 88px)' }}>
       {/* banner vermelho */}
       <div className="bg-primary px-4 pt-8 pb-10 shrink-0">
         <p className="font-brand font-extrabold text-[22px] text-white leading-tight">Compre+Ganhe+</p>
@@ -265,7 +265,7 @@ function CompreGanheMaisTab() {
       </div>
 
       <div className="flex-1 flex flex-col -mt-6">
-        <div className="flex-1 bg-white rounded-t-[24px] w-full px-4 py-5 pb-28 flex flex-col gap-4">
+        <div className={`flex-1 bg-white rounded-t-[24px] w-full px-4 py-5 flex flex-col gap-4 ${isIdentified ? 'pb-16' : 'pb-28'}`}>
           {/* regra */}
           <p className="font-brand font-bold text-[14px] text-neutral-900">Compre e ganhe 10% de desconto</p>
 
@@ -327,27 +327,35 @@ export function Promos() {
       </header>
 
       {/* tabs */}
-      <div className="flex bg-white border-b border-neutral-100 shrink-0 overflow-x-auto hide-scrollbar">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className="relative shrink-0 px-4 py-3 font-brand font-medium text-[14px] transition-colors"
-            style={{ color: tab === t.id ? '#D1102D' : '#2A2A2A' }}
-          >
-            {t.label}
-            {tab === t.id && (
-              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary rounded-full" />
-            )}
-          </button>
-        ))}
+      <div className="flex items-center gap-6 h-12 px-4 py-2 bg-white border-b border-neutral-100 shrink-0 overflow-x-auto hide-scrollbar">
+        {TABS.map((t) => {
+          const active = tab === t.id
+          return (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className="shrink-0 flex flex-col items-center gap-[2px] h-6 justify-center"
+            >
+              <span
+                className={`font-brand font-bold text-[12px] leading-none whitespace-nowrap ${
+                  active ? 'text-primary' : 'text-neutral-700'
+                }`}
+              >
+                {t.label}
+              </span>
+              <span
+                className={`h-[2px] w-6 rounded-full ${active ? 'bg-primary' : 'bg-transparent'}`}
+              />
+            </button>
+          )
+        })}
       </div>
 
       {/* conteúdo scrollável */}
-      <div className="flex-1 overflow-y-auto flex flex-col">
+      <div className="flex-1 overflow-y-auto flex flex-col min-h-0">
         {tab === 'cupons'    && <CuponsTab />}
         {tab === 'cashback'  && <CashbackTab />}
-        {tab === 'compre'    && <CompreGanheMaisTab />}
+        {tab === 'compre'    && <CompreGanheMaisTab isIdentified={isIdentified} />}
       </div>
 
       {/* botão identificar — só aparece se não identificado */}

@@ -137,6 +137,38 @@ export const mockProducts = [
     image: 'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=400&h=300&fit=crop',
     popular: false,
   },
+  {
+    id: 'prod-18', categoryId: 'cat-4',
+    name: 'Sundae',
+    description: 'Sorvete cremoso com cobertura à sua escolha e granulado',
+    price: 14.00,
+    image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&h=300&fit=crop',
+    popular: true,
+  },
+  {
+    id: 'prod-19', categoryId: 'cat-4',
+    name: 'Brigadeiro',
+    description: 'Brigadeiro gourmet feito com chocolate belga e granulado',
+    price: 8.00,
+    image: 'https://images.unsplash.com/photo-1598119801410-3fb1b74e68f6?w=400&h=300&fit=crop',
+    popular: false,
+  },
+  {
+    id: 'prod-20', categoryId: 'cat-4',
+    name: 'Donut',
+    description: 'Donut artesanal fresquinho com cobertura e recheio especial',
+    price: 12.00,
+    image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=400&h=300&fit=crop',
+    popular: true,
+  },
+  {
+    id: 'prod-21', categoryId: 'cat-4',
+    name: 'Petit Gâteau',
+    description: 'Bolo quente de chocolate com centro derretido, acompanha sorvete de creme',
+    price: 22.00,
+    image: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=400&h=300&fit=crop',
+    popular: true,
+  },
   // COMBOS
   {
     id: 'prod-16', categoryId: 'cat-5',
@@ -224,6 +256,69 @@ export const mockOptionGroups = {
         { id: 'o-23', name: 'Morango',    price: 0 },
         { id: 'o-24', name: 'Baunilha',   price: 0 },
         { id: 'o-25', name: 'Ovomaltine', price: 2.00 },
+      ],
+    },
+  ],
+  'prod-18': [
+    {
+      id: 'og-8', name: 'Escolha o sorvete', subtitle: 'Escolha 1 opção', required: true, min: 1, max: 1,
+      options: [
+        { id: 'o-26', name: 'Creme', description: 'Sorvete de creme tradicional', price: 0, image: 'https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=100&h=100&fit=crop' },
+        { id: 'o-27', name: 'Chocolate', description: 'Sorvete de chocolate belga', price: 0, image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=100&h=100&fit=crop' },
+        { id: 'o-28', name: 'Morango', description: 'Sorvete de morango natural', price: 0, image: 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=100&h=100&fit=crop' },
+      ],
+    },
+    {
+      id: 'og-9', name: 'Escolha a cobertura', subtitle: 'Escolha 1 opção', required: true, min: 1, max: 1,
+      options: [
+        { id: 'o-29', name: 'Caramelo', description: 'Cobertura de caramelo cremoso', price: 0, image: 'https://images.unsplash.com/photo-1582176604856-e1931916dec0?w=100&h=100&fit=crop' },
+        { id: 'o-30', name: 'Chocolate', description: 'Cobertura de chocolate meio amargo', price: 0, image: 'https://images.unsplash.com/photo-1606312619070-d48b4c652a52?w=100&h=100&fit=crop' },
+        { id: 'o-31', name: 'Morango', description: 'Cobertura de morango com pedaços', price: 0, image: 'https://images.unsplash.com/photo-1488900128323-21503983a07e?w=100&h=100&fit=crop' },
+      ],
+    },
+    {
+      id: 'og-10', name: 'Adicionais', required: false, min: 0, max: 3,
+      options: [
+        { id: 'o-32', name: 'Granulado', description: 'Granulado de chocolate', price: 2.00, image: 'https://images.unsplash.com/photo-1558303092-66c88e4928a3?w=100&h=100&fit=crop' },
+        { id: 'o-33', name: 'Chantilly', description: 'Chantilly fresco', price: 3.00, image: 'https://images.unsplash.com/photo-1488477304112-4944851de03d?w=100&h=100&fit=crop' },
+        { id: 'o-34', name: 'Castanhas', description: 'Mix de castanhas trituradas', price: 4.00, image: 'https://images.unsplash.com/photo-1606890542531-d9ebb30a3a1f?w=100&h=100&fit=crop' },
+      ],
+    },
+  ],
+  'prod-19': [
+    {
+      id: 'og-11', name: 'Adicionais', required: false, min: 0, max: 3,
+      options: [
+        { id: 'o-35', name: 'Granulado extra', description: 'Porção extra de granulado', price: 1.50, image: 'https://images.unsplash.com/photo-1558303092-66c88e4928a3?w=100&h=100&fit=crop' },
+        { id: 'o-36', name: 'Leite ninho', description: 'Cobertura de leite ninho', price: 2.00, image: 'https://images.unsplash.com/photo-1488477304112-4944851de03d?w=100&h=100&fit=crop' },
+        { id: 'o-37', name: 'Nutella', description: 'Porção de Nutella', price: 4.00, image: 'https://images.unsplash.com/photo-1606312619070-d48b4c652a52?w=100&h=100&fit=crop' },
+      ],
+    },
+  ],
+  'prod-20': [
+    {
+      id: 'og-12', name: 'Escolha o sabor', subtitle: 'Escolha 1 opção', required: true, min: 1, max: 1,
+      options: [
+        { id: 'o-38', name: 'Tradicional', description: 'Donut clássico com açúcar e canela', price: 0, image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=100&h=100&fit=crop' },
+        { id: 'o-39', name: 'Chocolate', description: 'Cobertura de chocolate com granulado', price: 0, image: 'https://images.unsplash.com/photo-1504830700003-bdf4fa2cb21c?w=100&h=100&fit=crop' },
+        { id: 'o-40', name: 'Frutas vermelhas', description: 'Cobertura de frutas vermelhas com glacê', price: 0, image: 'https://images.unsplash.com/photo-1527904324834-3bda86da6771?w=100&h=100&fit=crop' },
+      ],
+    },
+    {
+      id: 'og-13', name: 'Adicionais', required: false, min: 0, max: 3,
+      options: [
+        { id: 'o-41', name: 'Cobertura extra', description: 'Porção adicional de cobertura', price: 3.00, image: 'https://images.unsplash.com/photo-1606312619070-d48b4c652a52?w=100&h=100&fit=crop' },
+        { id: 'o-42', name: 'Recheio de doce de leite', description: 'Recheio cremoso de doce de leite', price: 4.00, image: 'https://images.unsplash.com/photo-1582176604856-e1931916dec0?w=100&h=100&fit=crop' },
+      ],
+    },
+  ],
+  'prod-21': [
+    {
+      id: 'og-14', name: 'Adicionais', required: false, min: 0, max: 3,
+      options: [
+        { id: 'o-43', name: 'Bola de sorvete extra', description: 'Sorvete de creme adicional', price: 5.00, image: 'https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=100&h=100&fit=crop' },
+        { id: 'o-44', name: 'Calda de frutas vermelhas', description: 'Calda artesanal de frutas', price: 3.00, image: 'https://images.unsplash.com/photo-1488900128323-21503983a07e?w=100&h=100&fit=crop' },
+        { id: 'o-45', name: 'Chantilly', description: 'Chantilly fresco', price: 3.00, image: 'https://images.unsplash.com/photo-1488477304112-4944851de03d?w=100&h=100&fit=crop' },
       ],
     },
   ],

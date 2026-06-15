@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { AlertCircle } from 'lucide-react'
-import { productDetail } from '../data/menu'
+import { productDetails, productDetail } from '../data/menu'
 import { ProductHero } from '../components/product/ProductHero'
 import { ProductScrollHeader } from '../components/product/ProductScrollHeader'
 import { ProductSearch } from '../components/product/ProductSearch'
@@ -16,8 +16,9 @@ const formatBRL = (n) => n.toFixed(2).replace('.', ',')
 
 export function Produto() {
   const navigate = useNavigate()
+  const { id } = useParams()
   const { addItem } = useCart()
-  const product = productDetail
+  const product = productDetails[id] || productDetail
 
   const [selected, setSelected] = useState({})
   const [observation, setObservation] = useState('')

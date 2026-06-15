@@ -64,7 +64,7 @@ export function Home() {
       <CashbackBanner onSlideChange={setHeaderBg} />
       <StickyHeader activeTab={activeTab} onSelectTab={handleSelectTab} showStore={showStoreBar} />
 
-      <main className="pb-40">
+      <main className="pb-20 bg-neutral-100">
         {sections.map((section) => (
           <section
             key={section.id}
@@ -72,7 +72,7 @@ export function Home() {
             ref={(el) => { sectionRefs.current[section.id] = el }}
           >
             <SectionTitle>{section.title}</SectionTitle>
-            <div className="bg-white">
+            <div className="bg-white rounded-[24px] overflow-hidden">
               <div className="h-6" />
               {section.products.map((product, i) => (
                 <Fragment key={product.id}>

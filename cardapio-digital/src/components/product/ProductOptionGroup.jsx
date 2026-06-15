@@ -8,15 +8,17 @@ function OptionRow({ option, selected, onToggle }) {
       className="w-full flex items-center gap-4 px-4 py-3 text-left active:bg-neutral-100/60 transition-colors"
     >
       <div className="flex-1 min-w-0 flex items-start gap-4">
-        <img
-          src={option.image}
-          alt={option.name}
-          className="w-12 h-12 rounded shrink-0 object-cover"
-        />
+        {option.image && (
+          <img
+            src={option.image}
+            alt={option.name}
+            className="w-12 h-12 rounded shrink-0 object-cover"
+          />
+        )}
         <div className="flex-1 min-w-0 flex flex-col gap-1">
           <p className="font-brand font-semibold text-[14px] leading-none text-neutral-900">{option.name}</p>
-          <p className="font-brand text-[12px] leading-snug text-neutral-700">{option.description}</p>
-          <p className="font-brand font-semibold text-[12px] leading-none text-neutral-700">R$ {option.price}</p>
+          {option.description && <p className="font-brand text-[12px] leading-snug text-neutral-700">{option.description}</p>}
+          {option.price > 0 && <p className="font-brand font-semibold text-[12px] leading-none text-neutral-700">+ R$ {option.price.toFixed(2).replace('.', ',')}</p>}
         </div>
       </div>
 
