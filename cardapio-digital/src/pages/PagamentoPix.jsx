@@ -28,7 +28,7 @@ function Timer({ seconds }) {
 export function PagamentoPix() {
   const navigate = useNavigate()
   const [generating, setGenerating] = useState(true)
-  const [seconds, setSeconds] = useState(299)
+  const [seconds, setSeconds] = useState(300)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {

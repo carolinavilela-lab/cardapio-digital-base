@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, DollarSign } from 'lucide-react'
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon'
 import { useOrder } from '../context/OrderContext'
 import { useCart } from '../context/CartContext'
 import { CASHBACK_BALANCE, formatBRL } from '../data/menu'
@@ -51,7 +52,7 @@ export function PedidoRealizado() {
               disabled={leaving}
               className="w-full flex items-center justify-center gap-2 px-4 py-[15px] bg-success rounded-[8px] text-white font-brand font-bold text-[14px] active:scale-[0.99] transition-transform disabled:opacity-70"
             >
-              <img src="/icons/whatsapp.svg" alt="" className="w-5 h-5" />
+              <WhatsAppIcon className="w-5 h-5" />
               {leaving ? 'Abrindo...' : 'Continuar no WhatsApp'}
             </button>
           </div>

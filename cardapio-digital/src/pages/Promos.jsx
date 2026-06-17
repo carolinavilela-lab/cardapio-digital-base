@@ -177,16 +177,22 @@ function CuponsTab() {
   )
 }
 
-function CashbackTab() {
+function CashbackTab({ isIdentified }) {
   const [usarCashback, setUsarCashback] = useState(true)
 
   return (
     <div className="flex flex-col pb-28">
       {/* banner roxo */}
-      <div className="bg-cashback px-4 pt-8 pb-10 flex items-start justify-between">
+      <div className="bg-cashback px-4 pt-8 pb-10 flex items-center justify-between">
         <div>
-          <p className="font-brand font-bold text-[24px] text-white leading-none">R$ 46,80</p>
-          <p className="font-brand text-[13px] text-white/80 mt-1">Saldo cashback disponível</p>
+          {isIdentified ? (
+            <>
+              <p className="font-brand font-bold text-[24px] text-white leading-none">R$ 46,80</p>
+              <p className="font-brand text-[13px] text-white/80 mt-1">Saldo cashback disponível</p>
+            </>
+          ) : (
+            <p className="font-brand font-bold text-[24px] text-white leading-none">Cashback</p>
+          )}
         </div>
         <span className="flex items-center gap-1.5 rounded-full px-2 py-1.5" style={{ backgroundColor: 'rgba(42,42,42,0.5)' }}>
           <span className="w-5 h-5 rounded-full bg-cashback flex items-center justify-center shrink-0">
@@ -212,24 +218,26 @@ function CashbackTab() {
           </div>
         </div>
 
-        {/* toggle usar cashback */}
-        <div className="bg-white rounded-xl mx-4 px-4 py-4 flex items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-brand font-semibold text-[14px] text-neutral-900">Usar cashback</span>
-              <Info size={14} className="text-neutral-700" />
+        {/* toggle usar cashback — só se identificado */}
+        {isIdentified && (
+          <div className="bg-white rounded-xl mx-4 px-4 py-4 flex items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-brand font-semibold text-[14px] text-neutral-900">Usar cashback</span>
+                <Info size={14} className="text-neutral-700" />
+              </div>
+              <p className="font-brand text-[13px] text-neutral-700 mt-0.5">Aplicar desconto nas compras</p>
             </div>
-            <p className="font-brand text-[13px] text-neutral-700 mt-0.5">Aplicar desconto nas compras</p>
+            <button
+              onClick={() => setUsarCashback((v) => !v)}
+              className={`relative inline-flex items-center w-[44px] h-[24px] rounded-full transition-colors shrink-0 ${usarCashback ? 'bg-cashback' : 'bg-neutral-300'}`}
+            >
+              <span
+                className={`inline-block w-5 h-5 bg-white rounded-full shadow transition-transform ${usarCashback ? 'translate-x-[22px]' : 'translate-x-[2px]'}`}
+              />
+            </button>
           </div>
-          <button
-            onClick={() => setUsarCashback((v) => !v)}
-            className={`relative inline-flex items-center w-[44px] h-[24px] rounded-full transition-colors shrink-0 ${usarCashback ? 'bg-cashback' : 'bg-neutral-300'}`}
-          >
-            <span
-              className={`inline-block w-5 h-5 bg-white rounded-full shadow transition-transform ${usarCashback ? 'translate-x-[22px]' : 'translate-x-[2px]'}`}
-            />
-          </button>
-        </div>
+        )}
 
         {/* Regras de uso */}
         <Accordion title="Regras de uso" className="mx-4">
@@ -312,9 +320,8 @@ const TABS = [
 
 export function Promos() {
   const navigate = useNavigate()
-  const { customer } = useOrder()
+  const { isIdentified } = useOrder()
   const [tab, setTab] = useState('cupons')
-  const isIdentified = customer.name && customer.phone
 
   return (
     <div className="max-w-[440px] mx-auto bg-neutral-100 min-h-screen flex flex-col">
@@ -354,7 +361,7 @@ export function Promos() {
       {/* conteúdo scrollável */}
       <div className="flex-1 overflow-y-auto flex flex-col min-h-0">
         {tab === 'cupons'    && <CuponsTab />}
-        {tab === 'cashback'  && <CashbackTab />}
+        {tab === 'cashback'  && <CashbackTab isIdentified={isIdentified} />}
         {tab === 'compre'    && <CompreGanheMaisTab isIdentified={isIdentified} />}
       </div>
 

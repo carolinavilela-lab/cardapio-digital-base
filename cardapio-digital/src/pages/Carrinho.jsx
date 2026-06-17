@@ -13,8 +13,8 @@ import { PopularSection } from '../components/cart/PopularSection'
 export function Carrinho() {
   const navigate = useNavigate()
   const { items, updateQty, addItem, total } = useCart()
-  const { customer } = useOrder()
-  const goCheckout = () => navigate(customer?.name ? '/checkout' : '/identificacao')
+  const { isIdentified } = useOrder()
+  const goCheckout = () => navigate(isIdentified ? '/checkout' : '/identificacao')
   const popular = getPopularProducts()
   const isEmpty = items.length === 0
   const [bannerBg, setBannerBg] = useState(cashbackSlides[0].bg)

@@ -129,8 +129,8 @@ function Row({ label, value, valueClass = 'text-neutral-700' }) {
 
 export function Checkout() {
   const navigate = useNavigate()
-  const { total: subtotal } = useCart()
-  const { customer, newAddress, setNewAddress, setOrderTotal, setCashbackEarned } = useOrder()
+  const { total: subtotal, items: cartItems } = useCart()
+  const { customer, newAddress, setNewAddress, setOrderTotal, setCashbackEarned, setDelivery, placeOrder } = useOrder()
 
   const [removedIds, setRemovedIds] = useState([])
   const [confirmDelete, setConfirmDelete] = useState(null)
@@ -256,6 +256,19 @@ export function Checkout() {
     if (done) {
       setOrderTotal(totalFinal)
       setCashbackEarned(cashbackEarn)
+      const addr = where ? `${where.title}${where.subtitle ? ' — ' + where.subtitle : ''}` : ''
+      setDelivery({ type: 'delivery', address: addr })
+      placeOrder({
+        paymentMethod: payment.id,
+        paymentSubtitle: payment.subtitle || '',
+        deliveryKind: where?.kind || 'address',
+        address: addr,
+        items: cartItems,
+        subtotal,
+        deliveryFee,
+        convenienceFee: conv,
+        total: totalFinal,
+      })
       const routes = {
         pix: '/pagamento/pix',
         nupay: '/pagamento/nupay',
