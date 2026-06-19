@@ -9,6 +9,7 @@ import { SectionTitle } from '../components/home/SectionTitle'
 import { ProductRow } from '../components/home/ProductRow'
 import { BottomNav } from '../components/home/BottomNav'
 import { CartFloatingBar } from '../components/home/CartFloatingBar'
+import { DestaquesCarousel } from '../components/home/DestaquesCarousel'
 
 export function Home() {
   const navigate = useNavigate()
@@ -62,6 +63,7 @@ export function Home() {
         <Header bg={headerBg} />
       </div>
       <CashbackBanner onSlideChange={setHeaderBg} />
+      <DestaquesCarousel />
       <StickyHeader activeTab={activeTab} onSelectTab={handleSelectTab} showStore={showStoreBar} />
 
       <main className="pb-20 bg-neutral-100">

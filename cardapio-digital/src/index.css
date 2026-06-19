@@ -95,6 +95,15 @@ html, body {
   animation: toast-in 0.25s ease-out;
 }
 
+@keyframes progress-fill {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+.animate-progress-fill {
+  animation: progress-fill 5s linear forwards;
+}
+
 /* Scrollbar fina */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
