@@ -107,10 +107,10 @@ export function DestaquesCarousel() {
               <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-neutral-900 to-transparent" />
 
               {/* Product info */}
-              <div className="absolute inset-x-0 bottom-0 p-2 flex flex-col gap-[4px] text-white">
+              <div className="absolute inset-x-0 bottom-0 p-2 flex flex-col items-start gap-[4px] text-white">
                 <p className="font-brand font-semibold text-[12px] leading-[11px]">{item.name}</p>
                 <p className="font-brand font-semibold text-[14px]">R$ {item.price}</p>
-                <div className="flex items-center gap-1 flex-wrap">
+                <div className="flex items-center justify-start gap-1 flex-wrap">
                   {item.oldPrice && (
                     <span className="font-brand text-[12px] text-white/80 line-through">
                       R${item.oldPrice}
