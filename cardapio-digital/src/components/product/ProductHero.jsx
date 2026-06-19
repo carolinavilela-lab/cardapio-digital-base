@@ -37,7 +37,7 @@ export function ProductHero({ product, video, onBack }) {
       </div>
 
       {/* Card de informações */}
-      <div className="relative bg-white rounded-t-[24px] p-4 flex flex-col gap-2">
+      <div className="relative -mt-6 bg-white rounded-t-[24px] p-4 flex flex-col gap-2">
         {/* Botão de expandir/recolher */}
         <button
           onClick={() => setExpanded((e) => !e)}

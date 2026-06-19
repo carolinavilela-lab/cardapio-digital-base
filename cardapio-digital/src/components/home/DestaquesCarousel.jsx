@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom'
 
 const SLIDE_MS = 5000
 
-const destaques = [
+export const destaques = [
   {
     id: 'cheeseburguer',
     name: 'Cheeseburguer',
+    description: 'Hambúrguer artesanal, queijo derretido, molho especial e pão macio.',
     price: '32,00',
     oldPrice: '39,00',
     discount: '25',
@@ -17,6 +18,7 @@ const destaques = [
   {
     id: 'burguer-salada',
     name: 'Burguer Salada',
+    description: 'Hambúrguer suculento com alface, tomate e cebola frescos.',
     price: '32,00',
     oldPrice: '39,00',
     discount: '25',
@@ -27,6 +29,7 @@ const destaques = [
   {
     id: 'burguer-bacon',
     name: 'Burguer Bacon',
+    description: 'Hambúrguer com bacon crocante e queijo derretido.',
     price: '32,00',
     cashback: '5',
     poster: '/img/burguer-bacon-poster.png',
@@ -35,6 +38,7 @@ const destaques = [
   {
     id: 'batata-single',
     name: 'Batata Single',
+    description: 'Porção individual de batatas fritas crocantes e douradas.',
     price: '11,80',
     cashback: '5',
     poster: '/img/batata-single-poster.png',
@@ -43,6 +47,7 @@ const destaques = [
   {
     id: 'coca-cola',
     name: 'Coca-Cola 350ml',
+    description: 'Gelada e refrescante, perfeita para acompanhar seu pedido.',
     price: '5,00',
     cashback: '5',
     poster: '/img/coca-cola-poster.png',
@@ -58,6 +63,8 @@ export function DestaquesCarousel() {
   const [activeIdx, setActiveIdx] = useState(0)
   const scrollRef = useRef(null)
   const videoRefs = useRef([])
+  const isUserScrolling = useRef(false)
+  const scrollTimeout = useRef(null)
 
   // Play active video, pause others
   useEffect(() => {
@@ -72,20 +79,36 @@ export function DestaquesCarousel() {
     })
   }, [activeIdx])
 
-  // Auto-advance
+  // Auto-advance (pausa se usuário estiver rolando)
   useEffect(() => {
+    if (isUserScrolling.current) return
     const id = setTimeout(() => {
       setActiveIdx(prev => (prev + 1) % destaques.length)
     }, SLIDE_MS)
     return () => clearTimeout(id)
   }, [activeIdx])
 
-  // Scroll carousel to keep active card in view
+  // Scroll carousel to keep active card in view (só quando não é o usuário rolando)
   useEffect(() => {
+    if (isUserScrolling.current) return
     const el = scrollRef.current
     if (!el) return
-    el.scrollTo({ left: activeIdx * (CARD_W + GAP), behavior: 'smooth' })
+    el.scrollTo({ left: 16 + activeIdx * (CARD_W + GAP), behavior: 'smooth' })
   }, [activeIdx])
+
+  // Detecta scroll manual do usuário e atualiza activeIdx
+  const handleScroll = () => {
+    isUserScrolling.current = true
+    clearTimeout(scrollTimeout.current)
+    scrollTimeout.current = setTimeout(() => {
+      isUserScrolling.current = false
+      const el = scrollRef.current
+      if (!el) return
+      const idx = Math.round((el.scrollLeft - 16) / (CARD_W + GAP))
+      const clamped = Math.max(0, Math.min(idx, destaques.length - 1))
+      setActiveIdx(clamped)
+    }, 150)
+  }
 
   return (
     <div className="bg-neutral-100">
@@ -95,9 +118,11 @@ export function DestaquesCarousel() {
 
       <div
         ref={scrollRef}
-        className="flex gap-2 pl-4 py-4 overflow-x-auto hide-scrollbar"
-        style={{ scrollSnapType: 'x mandatory' }}
+        onScroll={handleScroll}
+        className="flex gap-2 py-4 overflow-x-auto hide-scrollbar"
+        style={{ scrollSnapType: 'x mandatory', scrollPaddingLeft: '16px' }}
       >
+        <div className="shrink-0 w-4" aria-hidden />
         {destaques.map((item, i) => {
           const isActive = i === activeIdx
           const isDone = i < activeIdx
