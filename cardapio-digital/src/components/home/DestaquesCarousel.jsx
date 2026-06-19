@@ -5,15 +5,6 @@ const SLIDE_MS = 5000
 
 const destaques = [
   {
-    id: 'burguer-salada',
-    name: 'Burguer Salada',
-    price: '32,00',
-    oldPrice: '39,00',
-    discount: '25',
-    cashback: '5',
-    image: '/img/burguer-salada.png',
-  },
-  {
     id: 'cheeseburguer',
     name: 'Cheeseburguer',
     price: '32,00',
@@ -21,6 +12,17 @@ const destaques = [
     discount: '25',
     cashback: '5',
     image: '/img/cheeseburguer.png',
+    video: '/videos/cheeseburguer.mp4',
+  },
+  {
+    id: 'burguer-salada',
+    name: 'Burguer Salada',
+    price: '32,00',
+    oldPrice: '39,00',
+    discount: '25',
+    cashback: '5',
+    image: '/img/burguer-salada.png',
+    video: '/videos/burguer-salada.mp4',
   },
   {
     id: 'burguer-bacon',
@@ -28,15 +30,23 @@ const destaques = [
     price: '32,00',
     cashback: '5',
     image: '/img/burguer-bacon.png',
+    video: '/videos/burguer-bacon.mp4',
   },
   {
-    id: 'burguer-picles',
-    name: 'Burguer Pícles',
-    price: '22,95',
-    oldPrice: '27,00',
-    discount: '25',
+    id: 'batata-single',
+    name: 'Batata Single',
+    price: '11,80',
     cashback: '5',
-    image: '/img/burguer-picles.png',
+    image: '/img/batata.png',
+    video: '/videos/batata-single.mp4',
+  },
+  {
+    id: 'coca-cola',
+    name: 'Coca-Cola 350ml',
+    price: '5,00',
+    cashback: '5',
+    image: '/img/coca.png',
+    video: '/videos/coca-cola.mp4',
   },
 ]
 
@@ -47,6 +57,20 @@ export function DestaquesCarousel() {
   const navigate = useNavigate()
   const [activeIdx, setActiveIdx] = useState(0)
   const scrollRef = useRef(null)
+  const videoRefs = useRef([])
+
+  // Play active video, pause others
+  useEffect(() => {
+    videoRefs.current.forEach((v, i) => {
+      if (!v) return
+      if (i === activeIdx) {
+        v.currentTime = 0
+        v.play().catch(() => {})
+      } else {
+        v.pause()
+      }
+    })
+  }, [activeIdx])
 
   // Auto-advance
   useEffect(() => {
@@ -85,16 +109,19 @@ export function DestaquesCarousel() {
               className="relative shrink-0 w-[200px] h-[300px] rounded-sm overflow-hidden"
               style={{ scrollSnapAlign: 'start' }}
             >
-              {/* Cover image */}
-              <img
-                src={item.image}
-                alt={item.name}
+              {/* Video */}
+              <video
+                ref={el => { videoRefs.current[i] = el }}
+                src={item.video}
+                poster={item.image}
                 className="absolute inset-0 w-full h-full object-cover"
+                muted
+                playsInline
+                preload="metadata"
               />
 
               {/* Progress bar track */}
               <div className="absolute top-[10px] left-[10px] right-[10px] h-[3px] rounded-full overflow-hidden bg-black/20">
-                {/* Fill — key tied to activeIdx so CSS animation restarts on each new active slide */}
                 <div
                   key={isActive ? `active-${activeIdx}` : `bar-${i}`}
                   className={`h-full rounded-full bg-white/80 ${

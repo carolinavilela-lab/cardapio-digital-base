@@ -808,6 +808,14 @@ export const onDeliveryPayments = [
 
 export const cardBrands = ['Mastercard', 'Visa', 'Elo', 'American Express', 'Discover', 'Banrisul', 'Hipercard', 'Green card']
 
+export const productVideos = {
+  'cheeseburguer':  '/videos/cheeseburguer.mp4',
+  'burguer-salada': '/videos/burguer-salada.mp4',
+  'burguer-bacon':  '/videos/burguer-bacon.mp4',
+  'batata-single':  '/videos/batata-single.mp4',
+  'coca-cola':      '/videos/coca-cola.mp4',
+}
+
 // Produtos populares ("Peça também" / carrinho vazio)
 export const popularProductIds = ['coca-cola', 'batata-single', 'sprite', 'fanta']
 export const getPopularProducts = () => {

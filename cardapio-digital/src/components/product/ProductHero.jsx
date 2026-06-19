@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronDown, ChevronUp, DollarSign } from 'lucide-react'
 import { TagDiscount, TagCashback } from '../ui/Tags'
 
-export function ProductHero({ product, onBack }) {
+export function ProductHero({ product, video, onBack }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -16,17 +16,29 @@ export function ProductHero({ product, onBack }) {
         <ChevronLeft size={20} className="text-neutral-900" />
       </button>
 
-      {/* Imagem do produto (colapsável) */}
+      {/* Mídia do produto (colapsável) */}
       <div
         className="flex items-center justify-center overflow-hidden transition-[height] duration-300 ease-out"
         style={{ height: expanded ? 248 : 148 }}
       >
-        <img src={product.image} alt={product.name} className="h-full w-full object-contain" />
+        {video ? (
+          <video
+            src={video}
+            poster={product.image}
+            className="h-full w-full object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+          />
+        ) : (
+          <img src={product.image} alt={product.name} className="h-full w-full object-contain" />
+        )}
       </div>
 
       {/* Card de informações */}
       <div className="relative bg-white rounded-t-[24px] p-4 flex flex-col gap-2">
-        {/* Botão de expandir/recolher imagem */}
+        {/* Botão de expandir/recolher */}
         <button
           onClick={() => setExpanded((e) => !e)}
           aria-label={expanded ? 'Recolher imagem' : 'Expandir imagem'}

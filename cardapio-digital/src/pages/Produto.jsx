@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AlertCircle } from 'lucide-react'
-import { productDetails, productDetail } from '../data/menu'
+import { productDetails, productDetail, productVideos } from '../data/menu'
 import { ProductHero } from '../components/product/ProductHero'
 import { ProductScrollHeader } from '../components/product/ProductScrollHeader'
 import { ProductSearch } from '../components/product/ProductSearch'
@@ -130,7 +130,7 @@ export function Produto() {
       <ProductScrollHeader product={product} show={showScrollHeader} onBack={() => navigate(-1)} />
 
       <div ref={heroRef}>
-        <ProductHero product={product} onBack={() => navigate(-1)} />
+        <ProductHero product={product} video={productVideos[id]} onBack={() => navigate(-1)} />
       </div>
 
       <ProductSearch value={search} onChange={setSearch} />
