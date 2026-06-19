@@ -6,7 +6,7 @@ export function ProductHero({ product, video, onBack }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <div className="relative bg-primary">
+    <div className="relative">
       {/* Voltar (flutuante) */}
       <button
         onClick={onBack}
@@ -18,21 +18,21 @@ export function ProductHero({ product, video, onBack }) {
 
       {/* Mídia do produto (colapsável) */}
       <div
-        className="flex items-center justify-center overflow-hidden transition-[height] duration-300 ease-out"
-        style={{ height: expanded ? 248 : 148 }}
+        className="relative overflow-hidden transition-[height] duration-300 ease-out bg-neutral-900"
+        style={{ height: expanded ? 420 : 300 }}
       >
         {video ? (
           <video
             src={video.src}
             poster={video.poster}
-            className="h-full w-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover object-center"
             autoPlay
             muted
             loop
             playsInline
           />
         ) : (
-          <img src={product.image} alt={product.name} className="h-full w-full object-contain" />
+          <img src={product.image} alt={product.name} className="absolute inset-0 w-full h-full object-cover object-center" />
         )}
       </div>
 
