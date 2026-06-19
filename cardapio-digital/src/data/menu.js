@@ -809,11 +809,11 @@ export const onDeliveryPayments = [
 export const cardBrands = ['Mastercard', 'Visa', 'Elo', 'American Express', 'Discover', 'Banrisul', 'Hipercard', 'Green card']
 
 export const productVideos = {
-  'cheeseburguer':  '/videos/cheeseburguer.mp4',
-  'burguer-salada': '/videos/burguer-salada.mp4',
-  'burguer-bacon':  '/videos/burguer-bacon.mp4',
-  'batata-single':  '/videos/batata-single.mp4',
-  'coca-cola':      '/videos/coca-cola.mp4',
+  'cheeseburguer':  { src: '/videos/cheeseburguer.mp4',  poster: '/img/cheeseburguer-poster.png' },
+  'burguer-salada': { src: '/videos/burguer-salada.mp4', poster: '/img/burguer-salada-poster.png' },
+  'burguer-bacon':  { src: '/videos/burguer-bacon.mp4',  poster: '/img/burguer-bacon-poster.png' },
+  'batata-single':  { src: '/videos/batata-single.mp4',  poster: '/img/batata-single-poster.png' },
+  'coca-cola':      { src: '/videos/coca-cola.mp4',      poster: '/img/coca-cola-poster.png' },
 }
 
 // Produtos populares ("Peça também" / carrinho vazio)

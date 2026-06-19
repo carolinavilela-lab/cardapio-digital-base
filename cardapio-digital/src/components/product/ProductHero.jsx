@@ -23,8 +23,8 @@ export function ProductHero({ product, video, onBack }) {
       >
         {video ? (
           <video
-            src={video}
-            poster={product.image}
+            src={video.src}
+            poster={video.poster}
             className="h-full w-full object-cover"
             autoPlay
             muted

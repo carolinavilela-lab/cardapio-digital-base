@@ -11,7 +11,7 @@ const destaques = [
     oldPrice: '39,00',
     discount: '25',
     cashback: '5',
-    image: '/img/cheeseburguer.png',
+    poster: '/img/cheeseburguer-poster.png',
     video: '/videos/cheeseburguer.mp4',
   },
   {
@@ -21,7 +21,7 @@ const destaques = [
     oldPrice: '39,00',
     discount: '25',
     cashback: '5',
-    image: '/img/burguer-salada.png',
+    poster: '/img/burguer-salada-poster.png',
     video: '/videos/burguer-salada.mp4',
   },
   {
@@ -29,7 +29,7 @@ const destaques = [
     name: 'Burguer Bacon',
     price: '32,00',
     cashback: '5',
-    image: '/img/burguer-bacon.png',
+    poster: '/img/burguer-bacon-poster.png',
     video: '/videos/burguer-bacon.mp4',
   },
   {
@@ -37,7 +37,7 @@ const destaques = [
     name: 'Batata Single',
     price: '11,80',
     cashback: '5',
-    image: '/img/batata.png',
+    poster: '/img/batata-single-poster.png',
     video: '/videos/batata-single.mp4',
   },
   {
@@ -45,7 +45,7 @@ const destaques = [
     name: 'Coca-Cola 350ml',
     price: '5,00',
     cashback: '5',
-    image: '/img/coca.png',
+    poster: '/img/coca-cola-poster.png',
     video: '/videos/coca-cola.mp4',
   },
 ]
@@ -113,7 +113,7 @@ export function DestaquesCarousel() {
               <video
                 ref={el => { videoRefs.current[i] = el }}
                 src={item.video}
-                poster={item.image}
+                poster={item.poster}
                 className="absolute inset-0 w-full h-full object-cover"
                 muted
                 playsInline
