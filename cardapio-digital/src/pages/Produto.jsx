@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { AlertCircle } from 'lucide-react'
 import { productDetails, productDetail, productVideos } from '../data/menu'
 import { ProductHero } from '../components/product/ProductHero'
@@ -16,6 +16,7 @@ const formatBRL = (n) => n.toFixed(2).replace('.', ',')
 
 export function Produto() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { id } = useParams()
   const { addItem } = useCart()
   const product = productDetails[id] || productDetail
@@ -106,6 +107,17 @@ export function Produto() {
 
     setToast(`Escolha pelo menos ${firstUnmet.min} item em "${firstUnmet.name}" para continuar`)
   }
+
+  // Scroll automático para opcionais obrigatórios (vindo do Stories)
+  useEffect(() => {
+    if (!location.state?.scrollToOptions) return
+    const firstRequired = product.optionGroups.find(g => g.required)
+    if (!firstRequired) return
+    const t = setTimeout(() => {
+      groupRefs.current[firstRequired.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 400)
+    return () => clearTimeout(t)
+  }, [])
 
   // Header de scroll aparece quando o hero sai da tela
   useEffect(() => {

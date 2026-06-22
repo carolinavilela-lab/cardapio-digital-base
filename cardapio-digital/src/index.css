@@ -104,6 +104,28 @@ html, body {
   animation: progress-fill 5s linear forwards;
 }
 
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
+}
+.animate-ring-spin {
+  animation: ring-spin 3s linear infinite;
+}
+
+@keyframes slide-from-right {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+@keyframes slide-from-left {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+.animate-slide-from-right {
+  animation: slide-from-right 0.28s ease-out;
+}
+.animate-slide-from-left {
+  animation: slide-from-left 0.28s ease-out;
+}
+
 /* Scrollbar fina */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
