@@ -1,13 +1,18 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, Search } from 'lucide-react'
 import { useOrder } from '../context/OrderContext'
 import { bairros, ADDRESS_CITY } from '../data/menu'
+import { trackEvent, EVENTS } from '../lib/amplitude'
 
 export function EnderecoBairro() {
   const navigate = useNavigate()
   const { setAddressDraft } = useOrder()
   const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    trackEvent(EVENTS.NEW_ORDER_ADDRESS)
+  }, [])
 
   const list = bairros.filter((b) => b.toLowerCase().includes(search.toLowerCase().trim()))
 

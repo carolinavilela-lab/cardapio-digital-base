@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlertCircle } from 'lucide-react'
 import { LoadingScreen } from '../components/checkout/LoadingScreen'
+import { trackEvent, EVENTS } from '../lib/amplitude'
 
 const formatCPF = (d) => {
   d = d.replace(/\D/g, '').slice(0, 11)
@@ -22,6 +23,16 @@ export function PagamentoNuPay() {
   const inputRef = useRef(null)
 
   const valid = cpf.replace(/\D/g, '').length === 11
+  const autofillFiredRef = useRef(false)
+
+  const handleCpfChange = (e) => {
+    const digits = e.target.value.replace(/\D/g, '')
+    setCpf(e.target.value)
+    if (digits.length === 11 && !autofillFiredRef.current) {
+      autofillFiredRef.current = true
+      trackEvent(EVENTS.NUPAY_CPF_AUTOFILLED)
+    }
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -37,6 +48,7 @@ export function PagamentoNuPay() {
       setToast('Informe o CPF do titular para continuar')
       return
     }
+    trackEvent(EVENTS.NUPAY_CPF_SAVED)
     setProcessing(true)
     setTimeout(() => navigate('/pedido-realizado'), 2000)
   }
@@ -64,7 +76,7 @@ export function PagamentoNuPay() {
           <input
             ref={inputRef}
             value={formatCPF(cpf)}
-            onChange={(e) => setCpf(e.target.value)}
+            onChange={handleCpfChange}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             inputMode="numeric"

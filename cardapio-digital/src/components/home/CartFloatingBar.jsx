@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { ShoppingCart } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
 import { formatBRL } from '../../data/menu'
+import { trackEvent, EVENTS } from '../../lib/amplitude'
 
 export function CartFloatingBar() {
   const navigate = useNavigate()
@@ -12,7 +13,7 @@ export function CartFloatingBar() {
   return (
     <div className="fixed left-1/2 -translate-x-1/2 w-full max-w-[440px] z-20 px-4 bottom-[82px]">
       <button
-        onClick={() => navigate('/carrinho')}
+        onClick={() => { trackEvent(EVENTS.OPEN_CART, { item_count: count, cart_total: total }); navigate('/carrinho') }}
         className="w-full flex items-center justify-between bg-primary text-white rounded-xl px-4 py-3 active:scale-[0.99] transition-transform"
         style={{ boxShadow: '0 6px 20px rgba(209,16,45,0.35)' }}
       >

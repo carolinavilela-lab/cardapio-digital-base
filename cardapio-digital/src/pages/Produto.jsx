@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { AlertCircle } from 'lucide-react'
 import { productDetails, productDetail, productVideos } from '../data/menu'
+import { trackEvent, EVENTS } from '../lib/amplitude'
 import { ProductHero } from '../components/product/ProductHero'
 import { ProductScrollHeader } from '../components/product/ProductScrollHeader'
 import { ProductSearch } from '../components/product/ProductSearch'
@@ -10,9 +11,7 @@ import { ObservationCard } from '../components/product/ObservationCard'
 import { ProductBottomBar } from '../components/product/ProductBottomBar'
 import { ConfirmAddSheet } from '../components/product/ConfirmAddSheet'
 import { useCart } from '../context/CartContext'
-
-const parseBRL = (s) => parseFloat(String(s).replace('.', '').replace(',', '.')) || 0
-const formatBRL = (n) => n.toFixed(2).replace('.', ',')
+import { parseBRL, formatBRL } from '../utils/currency'
 
 export function Produto() {
   const navigate = useNavigate()
@@ -30,6 +29,17 @@ export function Produto() {
   const [shakeGroupId, setShakeGroupId] = useState(null)
   const heroRef = useRef(null)
   const groupRefs = useRef({})
+
+  const enteredAtRef = useRef(Date.now())
+
+  useEffect(() => {
+    enteredAtRef.current = Date.now()
+    trackEvent(EVENTS.PRODUCT_VIEW, { product_id: product.id, product_name: product.name })
+    return () => {
+      const seconds = Math.round((Date.now() - enteredAtRef.current) / 1000)
+      trackEvent(EVENTS.PRODUCT_VIEWED_TIME, { product_id: product.id, product_name: product.name, seconds_on_page: seconds })
+    }
+  }, [product.id])
 
   const toggle = (group, optionId) => {
     setSelected((prev) => {
@@ -83,14 +93,23 @@ export function Produto() {
   })
 
   const handleAdd = (qty, obs, goToCart) => {
-    addItem(buildCartItem(qty, obs))
+    const item = buildCartItem(qty, obs)
+    addItem(item)
+    trackEvent(EVENTS.ADD_PRODUCT_TO_CART, {
+      product_id: product.id,
+      product_name: product.name,
+      quantity: qty,
+      unit_price: item.unitPrice,
+    })
     setConfirmOpen(false)
     navigate(goToCart ? '/carrinho' : '/')
   }
 
   const handleSubmit = () => {
     if (requiredMet) {
+      trackEvent(EVENTS.PRODUCT_SELECTION, { product_id: product.id, product_name: product.name })
       setConfirmOpen(true)
+      trackEvent(EVENTS.PRODUCT_ADDED_MODAL, { product_id: product.id, product_name: product.name })
       return
     }
     // Encontra o primeiro grupo obrigatório não atendido
@@ -130,6 +149,19 @@ export function Produto() {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
+
+  // Dispara search_performed com debounce de 800ms; product_not_found se nenhum resultado
+  useEffect(() => {
+    const term = search.trim()
+    if (!term) return
+    const timerId = setTimeout(() => {
+      const allOptions = product.optionGroups.flatMap((g) => g.options)
+      const found = allOptions.some((o) => o.name.toLowerCase().includes(term.toLowerCase()))
+      trackEvent(EVENTS.SEARCH_PERFORMED, { query: term, product_id: product.id })
+      if (!found) trackEvent(EVENTS.PRODUCT_NOT_FOUND, { query: term, product_id: product.id })
+    }, 800)
+    return () => clearTimeout(timerId)
+  }, [search])
 
   const filterOptions = (group) => {
     if (!search.trim()) return group

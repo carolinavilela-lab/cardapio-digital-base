@@ -1,9 +1,10 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ShoppingCart } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useOrder } from '../context/OrderContext'
 import { getPopularProducts, parseBRL, formatBRL, cashbackSlides } from '../data/menu'
+import { trackEvent, EVENTS } from '../lib/amplitude'
 import { CashbackBanner } from '../components/home/CashbackBanner'
 import { CashbackPill } from '../components/ui/CashbackPill'
 import { TagDiscount, TagCashback } from '../components/ui/Tags'
@@ -14,10 +15,23 @@ export function Carrinho() {
   const navigate = useNavigate()
   const { items, updateQty, addItem, total } = useCart()
   const { isIdentified } = useOrder()
-  const goCheckout = () => navigate(isIdentified ? '/checkout' : '/identificacao')
+  const advancedRef = useRef(false)
+  const goCheckout = () => {
+    advancedRef.current = true
+    navigate(isIdentified ? '/checkout' : '/identificacao')
+  }
   const popular = getPopularProducts()
   const isEmpty = items.length === 0
   const [bannerBg, setBannerBg] = useState(cashbackSlides[0].bg)
+
+  useEffect(() => {
+    trackEvent(EVENTS.CART_OPEN, { item_count: items.length, cart_total: total })
+    return () => {
+      if (!advancedRef.current && items.length > 0) {
+        trackEvent(EVENTS.CART_ABANDONED, { item_count: items.length, cart_total: total })
+      }
+    }
+  }, [])
 
   const addPopular = (p) =>
     addItem({
@@ -95,7 +109,10 @@ export function Carrinho() {
                     {i > 0 && <div className="h-px bg-neutral-100 my-3" />}
                     <CartItemRow
                       item={item}
-                      onQty={(q) => updateQty(item.key, q)}
+                      onQty={(q) => {
+                        if (q === 0) trackEvent(EVENTS.CART_ITEM_DELETE, { product_id: item.productId, product_name: item.name })
+                        updateQty(item.key, q)
+                      }}
                       onEdit={() => navigate(`/produto/${item.productId}`)}
                     />
                   </Fragment>
@@ -106,7 +123,7 @@ export function Carrinho() {
               <div className="h-px bg-neutral-100 mt-4" />
 
               <button
-                onClick={() => navigate('/')}
+                onClick={() => { trackEvent(EVENTS.ADD_MORE_PRODUCTS); navigate('/') }}
                 className="w-full text-center py-6 font-brand font-bold text-[13px] text-primary active:scale-[0.99] transition-transform"
               >
                 Adicionar mais produtos

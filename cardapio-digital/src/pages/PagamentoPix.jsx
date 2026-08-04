@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Copy } from 'lucide-react'
 import { LoadingScreen } from '../components/checkout/LoadingScreen'
-
-const PIX_CODE = '00020101021126580014BR.GOV.BCB.PIX0136a1f2c3d4-fast-burguer-5204000053039865802BR'
+import { trackEvent, EVENTS } from '../lib/amplitude'
+import { PIX_CODE, DELAY_LOADING, DELAY_COPY_FEEDBACK } from '../data/constants'
 
 function Timer({ seconds }) {
   const total = 299
@@ -32,20 +32,33 @@ export function PagamentoPix() {
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    const id = setTimeout(() => setGenerating(false), 1600)
+    const id = setTimeout(() => {
+      setGenerating(false)
+      trackEvent(EVENTS.PIX_PAYMENT)
+    }, DELAY_LOADING)
     return () => clearTimeout(id)
   }, [])
 
+  const paidRef = useRef(false)
+
   useEffect(() => {
     if (generating) return
-    const id = setInterval(() => setSeconds((s) => (s > 0 ? s - 1 : 0)), 1000)
+    const id = setInterval(() => setSeconds((s) => {
+      if (s === 1) {
+        trackEvent(EVENTS.PIX_KEY_EXPIRED)
+        if (!paidRef.current) trackEvent(EVENTS.PAYMENT_FAILED, { method: 'pix', reason: 'timeout' })
+      }
+      return s > 0 ? s - 1 : 0
+    }), 1000)
     return () => clearInterval(id)
   }, [generating])
 
   const handleCopy = () => {
+    paidRef.current = true
     navigator.clipboard?.writeText(PIX_CODE).catch(() => {})
+    trackEvent(EVENTS.COPY_PIX_KEY)
     setCopied(true)
-    setTimeout(() => navigate('/pedido-realizado'), 2200)
+    setTimeout(() => navigate('/pedido-realizado'), DELAY_COPY_FEEDBACK)
   }
 
   if (generating) return <LoadingScreen text="Gerando chave Pix..." />

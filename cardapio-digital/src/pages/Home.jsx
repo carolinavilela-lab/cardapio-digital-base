@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Fragment } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { sections, cashbackSlides } from '../data/menu'
+import { trackEvent, EVENTS } from '../lib/amplitude'
 import { Header } from '../components/home/Header'
 import { CashbackBanner } from '../components/home/CashbackBanner'
 import { StickyHeader } from '../components/home/StickyHeader'
@@ -20,8 +21,14 @@ export function Home() {
   const headerRef = useRef(null)
   const lockScrollSpy = useRef(false)
 
+  useEffect(() => {
+    trackEvent(EVENTS.INITSCREEN_OPEN)
+  }, [])
+
   const handleSelectTab = (id) => {
     setActiveTab(id)
+    const section = sections.find((s) => s.id === id)
+    trackEvent(EVENTS.CATEGORY_CLICKED, { category_id: id, category_name: section?.title })
     const el = sectionRefs.current[id]
     if (el) {
       lockScrollSpy.current = true

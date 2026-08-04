@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, Check, AlertCircle } from 'lucide-react'
 import { useOrder } from '../context/OrderContext'
 import { LoadingScreen } from '../components/checkout/LoadingScreen'
+import { trackEvent, EVENTS } from '../lib/amplitude'
 
 const LABELS = ['Casa', 'Trabalho', 'Amigos']
 
@@ -71,6 +72,7 @@ export function EnderecoFinalizar() {
       return
     }
     setSaving(true)
+    trackEvent(EVENTS.CLICK_SAVE_NEW_ADDRESS, { bairro: draft.bairro, city: draft.city })
     setTimeout(() => {
       const numTxt = semNumero ? 's/n' : numero.trim()
       setNewAddress({
@@ -80,6 +82,7 @@ export function EnderecoFinalizar() {
         full: `${rua.trim()}, ${numTxt} - ${draft.bairro}`,
         complemento: compOpen ? complemento.trim() : '',
       })
+      trackEvent(EVENTS.SAVE_NEW_ORDER_ADDRESS, { bairro: draft.bairro, city: draft.city, label })
       navigate('/checkout')
     }, 1600)
   }

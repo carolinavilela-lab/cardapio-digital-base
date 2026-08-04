@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "amplitude:dashboards": "node -r dotenv/config scripts/amplitude-setup-dashboards.mjs dotenv_config_path=cardapio-digital/.env"
+  },
+  "dependencies": {
+    "@amplitude/analytics-node": "^1.5.60",
+    "dotenv": "^16.0.0",
+    "playwright": "^1.61.1"
+  }
+}
