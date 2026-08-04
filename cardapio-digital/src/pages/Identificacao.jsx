@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { useOrder } from '../context/OrderContext'
 import { LoadingScreen } from '../components/checkout/LoadingScreen'
+import { trackEvent, EVENTS } from '../lib/amplitude'
 
 // Mock "banco de dados" de clientes (telefone só dígitos -> nome)
 const mockCustomers = {
@@ -45,6 +46,10 @@ export function Identificacao() {
   const [nameFocused, setNameFocused] = useState(false)
   const nameRef = useRef(null)
 
+  useEffect(() => {
+    trackEvent(EVENTS.IDENTITY_FORM)
+  }, [])
+
   const handlePhone = (e) => {
     const digits = e.target.value.replace(/\D/g, '').slice(0, 11)
     setPhone(digits)
@@ -60,15 +65,19 @@ export function Identificacao() {
     }
   }
 
-  // Foca o campo de nome assim que ele aparece
+  // Foca o campo de nome assim que ele aparece e dispara o evento de modal
   useEffect(() => {
-    if (searchedDone && nameRef.current) nameRef.current.focus()
+    if (searchedDone && nameRef.current) {
+      nameRef.current.focus()
+      trackEvent(EVENTS.IDENTITY_CONFIRM_MODAL)
+    }
   }, [searchedDone])
 
   const canSubmit = searchedDone && name.trim().length > 0
 
   const handleSubmit = () => {
     if (!canSubmit) return
+    trackEvent(EVENTS.IDENTITY_CONFIRM_MODAL_BUTTON)
     setPhase('saving')
     setTimeout(() => {
       setCustomer({ name: name.trim(), phone })

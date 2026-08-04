@@ -1,131 +1,12 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import { PIX_CODE } from '../data/pedidos'
+import { PIX_CODE } from '../data/constants'
+import {
+  ONLINE_METHODS,
+  buildMilestones, advanceOrder,
+  makeDeliveryWindow, makeTimeline, formatDate, ensureMilestones,
+} from '../utils/orderTimeline'
 
 const OrderContext = createContext(null)
-
-const PAYMENT_MS    = 30 * 1000       // 30 s aguardando pagamento (pix/nupay)
-const PRODUCTION_MS = 10 * 1000      // 10 s em produção
-const DELIVERY_MS   = 10 * 1000      // 10 s saiu para entrega
-
-const ONLINE_METHODS = ['pix', 'nupay', 'gpay', 'applepay', 'ifood']
-
-function buildMilestones(createdAt, isOnline) {
-  const productionAt = createdAt + (isOnline ? PAYMENT_MS : 0)
-  const deliveredAt  = productionAt + PRODUCTION_MS
-  const finalizedAt  = deliveredAt + DELIVERY_MS
-  return { productionAt, deliveredAt, finalizedAt }
-}
-
-function fmtTime(ts) {
-  const d = new Date(ts)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
-
-function buildPhaseTimeline(phase, milestones, isOnline, baseTime) {
-  const t = (ts) => fmtTime(ts)
-  const entries = [{ time: baseTime, label: 'Pedido realizado', done: true }]
-
-  if (isOnline) {
-    entries.push({ time: baseTime, label: 'Aguardando pagamento', done: true })
-  }
-
-  const approved = ['producao', 'saiu', 'finalizado'].includes(phase)
-  entries.push({ time: approved ? t(milestones.productionAt) : null, label: 'Pagamento aprovado', done: approved })
-
-  if (approved) {
-    const prodDone = ['saiu', 'finalizado'].includes(phase)
-    entries.push({ time: prodDone ? t(milestones.deliveredAt) : null, label: 'Em produção', done: prodDone })
-  }
-
-  if (['saiu', 'finalizado'].includes(phase)) {
-    const saiuDone = phase === 'finalizado'
-    entries.push({ time: saiuDone ? t(milestones.finalizedAt) : null, label: 'Saiu para entrega', done: saiuDone })
-  }
-
-  if (phase === 'finalizado') {
-    entries.push({ time: t(milestones.finalizedAt), label: 'Finalizado', done: true })
-  }
-
-  return entries
-}
-
-function advanceOrder(order, now) {
-  const m = order.milestones
-  if (!m) return order
-
-  let targetPhase
-  if (now >= m.finalizedAt)       targetPhase = 'finalizado'
-  else if (now >= m.deliveredAt)  targetPhase = 'saiu'
-  else if (now >= m.productionAt) targetPhase = 'producao'
-  else                            targetPhase = 'aguardando'
-
-  const labelToPhase = {
-    'Aguardando pagamento': 'aguardando',
-    'Em produção':          'producao',
-    'Saiu para entrega':    'saiu',
-    'Finalizado':           'finalizado',
-  }
-  const currentPhase = labelToPhase[order.statusLabel] || 'aguardando'
-  if (targetPhase === currentPhase) return order
-
-  const isOnline = ONLINE_METHODS.includes(order.paymentMethod)
-  const baseTime = order.timeline[0]?.time || fmtTime(now)
-  const timeline = buildPhaseTimeline(targetPhase, m, isOnline, baseTime)
-
-  switch (targetPhase) {
-    case 'producao':
-      return { ...order, statusLabel: 'Em produção', statusVariant: 'primary', paymentPending: false, showWhatsApp: true, tab: 'andamento', timeline }
-    case 'saiu':
-      return { ...order, statusLabel: 'Saiu para entrega', statusVariant: 'saiu', paymentPending: false, showWhatsApp: true, tab: 'andamento', timeline }
-    case 'finalizado':
-      return { ...order, statusLabel: 'Finalizado', statusVariant: 'neutral', paymentPending: false, showWhatsApp: false, tab: 'finalizados', timeline }
-    default:
-      return order
-  }
-}
-
-function makeDeliveryWindow() {
-  const now = new Date()
-  const lo = new Date(now.getTime() + 25 * 60 * 1000)
-  const hi = new Date(now.getTime() + 45 * 60 * 1000)
-  const fmt = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-  return `${fmt(lo)} - ${fmt(hi)}`
-}
-
-function makeTimeline(paymentPending) {
-  const t = fmtTime(Date.now())
-  if (paymentPending) {
-    return [
-      { time: t, label: 'Pedido realizado', done: true },
-      { time: t, label: 'Aguardando pagamento', done: true },
-      { time: null, label: 'Pagamento aprovado', done: false },
-    ]
-  }
-  return [
-    { time: t, label: 'Pedido realizado', done: true },
-    { time: t, label: 'Aguardando pagamento', done: true },
-    { time: t, label: 'Pagamento aprovado', done: true },
-    { time: null, label: 'Em produção', done: false },
-  ]
-}
-
-function formatDate(d) {
-  const dd = String(d.getDate()).padStart(2, '0')
-  const mm = String(d.getMonth() + 1).padStart(2, '0')
-  const yyyy = d.getFullYear()
-  const hh = String(d.getHours()).padStart(2, '0')
-  const min = String(d.getMinutes()).padStart(2, '0')
-  return `${dd}/${mm}/${yyyy} às ${hh}:${min}`
-}
-
-// migrate orders loaded from localStorage that lack milestones
-function ensureMilestones(orders) {
-  return orders.map(o => {
-    if (o.milestones) return o
-    const isOnline = ONLINE_METHODS.includes(o.paymentMethod)
-    return { ...o, milestones: buildMilestones(o.createdAt || Date.now(), isOnline) }
-  })
-}
 
 export function OrderProvider({ children }) {
   const [customer, setCustomerState] = useState(() => {
@@ -147,20 +28,22 @@ export function OrderProvider({ children }) {
     } catch { return [] }
   })
 
-  const [delivery, setDelivery] = useState({ type: 'delivery', address: '' })
-  const [payment, setPayment] = useState({ method: '' })
-  const [orderId, setOrderId] = useState(null)
-  const [addressDraft, setAddressDraft] = useState(null)
-  const [newAddress, setNewAddress] = useState(null)
-  const [orderTotal, setOrderTotal] = useState(0)
+  const [delivery, setDelivery]           = useState({ type: 'delivery', address: '' })
+  const [payment, setPayment]             = useState({ method: '' })
+  const [orderId, setOrderId]             = useState(null)
+  const [addressDraft, setAddressDraft]   = useState(null)
+  const [newAddress, setNewAddress]       = useState(null)
+  const [orderTotal, setOrderTotal]       = useState(0)
   const [cashbackEarned, setCashbackEarned] = useState(0)
 
   useEffect(() => {
     try { localStorage.setItem('user_orders', JSON.stringify(orders)) } catch {}
   }, [orders])
 
-  // advance order statuses every 2s
+  // advance order statuses every 2s — only while there are active orders
+  const activeOrders = orders.filter(o => o.tab === 'andamento')
   useEffect(() => {
+    if (activeOrders.length === 0) return
     const tick = () => {
       const now = Date.now()
       setOrders(prev => {
@@ -176,7 +59,7 @@ export function OrderProvider({ children }) {
     tick()
     const id = setInterval(tick, 2000)
     return () => clearInterval(id)
-  }, [])
+  }, [activeOrders.length])
 
   const reset = () => {
     setCustomerState({ name: '', phone: '' })
@@ -255,4 +138,14 @@ export const useOrder = () => {
   const ctx = useContext(OrderContext)
   if (!ctx) throw new Error('useOrder must be inside OrderProvider')
   return ctx
+}
+
+export const useCustomer = () => {
+  const { customer, setCustomer, isIdentified } = useOrder()
+  return { customer, setCustomer, isIdentified }
+}
+
+export const useOrders = () => {
+  const { orders, setOrders, placeOrder, orderId } = useOrder()
+  return { orders, setOrders, placeOrder, orderId }
 }

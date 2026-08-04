@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { Apple, ChevronRight, Fingerprint, X } from 'lucide-react'
 import { useOrder } from '../context/OrderContext'
 import { formatBRL } from '../data/menu'
+import { trackEvent, EVENTS } from '../lib/amplitude'
 
 export function PagamentoApplePay() {
   const navigate = useNavigate()
   const { orderTotal } = useOrder()
 
   useEffect(() => {
+    trackEvent(EVENTS.DIGITAL_WALLET_PAYMENT, { method: 'applepay', total: orderTotal })
     const id = setTimeout(() => navigate('/pedido-realizado'), 2800)
     return () => clearTimeout(id)
   }, [navigate])

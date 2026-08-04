@@ -1,12 +1,18 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LoadingScreen } from '../components/checkout/LoadingScreen'
+import { trackEvent, EVENTS } from '../lib/amplitude'
 
 export function PagamentoGPay() {
   const navigate = useNavigate()
   const [processing, setProcessing] = useState(false)
 
+  useEffect(() => {
+    trackEvent(EVENTS.DIGITAL_WALLET_PAYMENT, { method: 'gpay' })
+  }, [])
+
   const handlePay = () => {
+    trackEvent(EVENTS.PAY_WITH_DIGITAL_WALLET, { method: 'gpay' })
     setProcessing(true)
     setTimeout(() => navigate('/pedido-realizado'), 2000)
   }

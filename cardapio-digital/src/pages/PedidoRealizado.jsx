@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, DollarSign } from 'lucide-react'
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon'
 import { useOrder } from '../context/OrderContext'
 import { useCart } from '../context/CartContext'
 import { CASHBACK_BALANCE, formatBRL } from '../data/menu'
+import { trackEvent, EVENTS } from '../lib/amplitude'
 
 export function PedidoRealizado() {
   const navigate = useNavigate()
@@ -13,6 +14,11 @@ export function PedidoRealizado() {
   const [leaving, setLeaving] = useState(false)
 
   const saldo = CASHBACK_BALANCE + 18.0 + (cashbackEarned || 0)
+
+  useEffect(() => {
+    trackEvent(EVENTS.ORDER_PLACED)
+    trackEvent(EVENTS.ORDER_PLACED_CALLBACK, { cashback_earned: cashbackEarned || 0 })
+  }, [])
 
   const handleWhatsApp = () => {
     setLeaving(true)

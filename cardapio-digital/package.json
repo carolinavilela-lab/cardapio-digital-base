@@ -4,12 +4,16 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "VITE_AMPLITUDE_ENABLED=false vite",
+    "dev:amplitude": "VITE_AMPLITUDE_ENABLED=true VITE_AMPLITUDE_SAMPLE_RATE=1 vite",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@amplitude/analytics-browser": "^2.44.1",
+    "@amplitude/plugin-session-replay-browser": "^1.32.2",
+    "@microsoft/clarity": "^1.0.2",
     "lucide-react": "^1.18.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",

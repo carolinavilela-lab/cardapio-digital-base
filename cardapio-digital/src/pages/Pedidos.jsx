@@ -4,35 +4,17 @@ import { ChevronLeft, ChevronRight, Clock, Copy, ClipboardList } from 'lucide-re
 import { BottomNav } from '../components/home/BottomNav'
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon'
 import { useOrder } from '../context/OrderContext'
+import { trackEvent, EVENTS } from '../lib/amplitude'
+import { StatusBadge, useCountdown } from '../components/order/OrderPieces'
+import { formatBRL } from '../utils/currency'
 
-function StatusBadge({ label, variant }) {
-  const cls = {
-    pix: 'bg-pix text-white',
-    nupay: 'bg-nubank text-white',
-    primary: 'bg-primary text-white',
-    saiu: 'bg-success text-white',
-    neutral: 'bg-neutral-700 text-white',
-  }[variant] || 'bg-neutral-700 text-white'
-  return (
-    <span className={`font-brand font-medium text-[11px] leading-none px-2 py-1 rounded shrink-0 ${cls}`}>
-      {label}
-    </span>
-  )
-}
+const fmt = (n) => 'R$ ' + formatBRL(n)
 
 function PixTimer() {
-  const [s, setS] = useState(300)
-  useEffect(() => {
-    const id = setInterval(() => setS(v => (v > 0 ? v - 1 : 0)), 1000)
-    return () => clearInterval(id)
-  }, [])
+  const s = useCountdown(300)
   const mm = Math.floor(s / 60)
   const ss = String(s % 60).padStart(2, '0')
   return <span className="font-brand font-bold text-[13px] text-neutral-900">{mm}:{ss}</span>
-}
-
-function fmt(n) {
-  return 'R$ ' + n.toFixed(2).replace('.', ',')
 }
 
 function PixPendingCard({ order, onNav }) {
@@ -141,6 +123,10 @@ export function Pedidos() {
   const [tab, setTab] = useState('andamento')
   const filtered = orders.filter(o => o.tab === tab)
 
+  useEffect(() => {
+    trackEvent(EVENTS.MY_ORDERS)
+  }, [])
+
   return (
     <div className="max-w-[440px] mx-auto bg-neutral-100 min-h-screen flex flex-col">
       <header className="flex items-center gap-2 px-4 py-3 bg-white border-b border-neutral-100 shrink-0">
@@ -177,7 +163,7 @@ export function Pedidos() {
               return (
                 <button
                   key={t.id}
-                  onClick={() => setTab(t.id)}
+                  onClick={() => { trackEvent(EVENTS.ORDERS_TAB, { tab: t.id }); setTab(t.id) }}
                   className="shrink-0 flex flex-col items-center gap-[2px] h-6 justify-center"
                 >
                   <span className={`font-brand font-bold text-[12px] leading-none whitespace-nowrap ${active ? 'text-primary' : 'text-neutral-700'}`}>
