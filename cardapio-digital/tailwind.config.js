@@ -1,3 +1,6 @@
+// As cores vêm das variáveis CSS em src/theme/tokens.css (uma por marca).
+const token = (name) => `rgb(var(--color-${name}) / <alpha-value>)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
@@ -8,30 +11,35 @@ export default {
       },
       colors: {
         primary: {
-          DEFAULT: '#D1102D',
-          dark: '#A50D22',
-          light: '#F5D5DA',
+          DEFAULT: token('primary'),
+          dark: token('primary-dark'),
+          light: token('primary-light'),
         },
         cashback: {
-          DEFAULT: '#73419A',
-          light: '#EAE3F0',
+          DEFAULT: token('cashback'),
+          light: token('cashback-light'),
         },
         pix: {
-          DEFAULT: '#37B4AA',
-          light: '#9EEAE4',
+          DEFAULT: token('pix'),
+          light: token('pix-light'),
+          subtle: token('pix-subtle'),
         },
-        nubank: '#820AD1',
+        nubank: {
+          DEFAULT: token('nubank'),
+          light: token('nubank-light'),
+        },
         neutral: {
-          900: '#2A2A2A',
-          700: '#5A5A5A',
-          300: '#D7D8DD',
-          100: '#EBEBEB',
-          0: '#FFFFFF',
+          900: token('neutral-900'),
+          700: token('neutral-700'),
+          300: token('neutral-300'),
+          100: token('neutral-100'),
+          0: token('neutral-0'),
         },
         success: {
-          DEFAULT: '#52A449',
-          dark: '#095E19',
+          DEFAULT: token('success'),
+          dark: token('success-dark'),
         },
+        backdrop: token('backdrop'),
       },
       borderRadius: {
         sm: '8px',

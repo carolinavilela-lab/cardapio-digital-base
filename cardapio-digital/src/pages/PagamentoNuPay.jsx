@@ -59,7 +59,7 @@ export function PagamentoNuPay() {
     <div className="max-w-[440px] mx-auto bg-neutral-100 min-h-screen flex flex-col relative">
       <header className="flex items-center justify-between px-4 py-3 bg-white border-b border-neutral-100">
         <span className="font-brand font-medium text-[14px] leading-none text-neutral-900">Pagamento</span>
-        <span className="text-white font-brand font-medium text-[12px] leading-none px-2 py-1 rounded" style={{ backgroundColor: '#820AD1' }}>
+        <span className="text-white font-brand font-medium text-[12px] leading-none px-2 py-1 rounded bg-nubank">
           Ambiente seguro
         </span>
       </header>
@@ -82,7 +82,7 @@ export function PagamentoNuPay() {
             inputMode="numeric"
             placeholder="___.___.___-__"
             autoFocus
-            className={`w-full h-[51px] px-4 rounded-lg border bg-white font-brand text-[14px] text-neutral-900 placeholder:text-neutral-700 outline-none transition-colors ${shake ? 'animate-shake' : ''} ${focused ? 'border-2 border-[#820AD1]' : 'border border-neutral-100'}`}
+            className={`w-full h-[51px] px-4 rounded-lg border bg-white font-brand text-[14px] text-neutral-900 placeholder:text-neutral-700 outline-none transition-colors ${shake ? 'animate-shake' : ''} ${focused ? 'border-2 border-nubank' : 'border border-neutral-100'}`}
           />
         </div>
       </div>
@@ -90,8 +90,7 @@ export function PagamentoNuPay() {
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 bg-white border-t border-neutral-100 p-4">
         <button
           onClick={handleSubmit}
-          className={`w-full flex items-center justify-center gap-2 p-4 rounded-lg font-brand font-extrabold text-[14px] transition-colors active:scale-[0.99] ${valid ? 'text-white' : 'bg-neutral-100 text-neutral-700'}`}
-          style={valid ? { backgroundColor: '#820AD1' } : undefined}
+          className={`w-full flex items-center justify-center gap-2 p-4 rounded-lg font-brand font-extrabold text-[14px] transition-colors active:scale-[0.99] ${valid ? 'bg-nubank text-white' : 'bg-neutral-100 text-neutral-700'}`}
         >
           <img src={valid ? '/icons/nu-active.svg' : '/icons/nu-disable.svg'} alt="" className="w-6 h-6" /> Continuar com Nubank
         </button>

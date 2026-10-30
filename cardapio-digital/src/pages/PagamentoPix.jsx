@@ -15,8 +15,8 @@ function Timer({ seconds }) {
   return (
     <div className="relative w-[136px] h-[136px]">
       <svg className="w-full h-full -rotate-90" viewBox="0 0 160 160">
-        <circle cx="80" cy="80" r={r} fill="none" stroke="#EBEBEB" strokeWidth="10" />
-        <circle cx="80" cy="80" r={r} fill="none" stroke="#37B4AA" strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={offset} />
+        <circle cx="80" cy="80" r={r} fill="none" className="stroke-neutral-100" strokeWidth="10" />
+        <circle cx="80" cy="80" r={r} fill="none" className="stroke-pix" strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={offset} />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-brand font-bold text-[32px] text-neutral-700">
         {mm}:{ss}

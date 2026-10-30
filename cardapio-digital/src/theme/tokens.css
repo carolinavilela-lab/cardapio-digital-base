@@ -1,0 +1,50 @@
+/*
+ * Tokens de cor do protótipo.
+ * Cada token guarda só os canais RGB ("209 16 45") para o Tailwind
+ * conseguir aplicar opacidade (ex.: bg-primary/10).
+ *
+ * :root tem a marca padrão e as cores que NÃO mudam por marca
+ * (meios de pagamento, neutros, feedback). Cada [data-marca="..."]
+ * sobrescreve só o que é da marca. A marca ativa vem de ?marca= (ver brand.js).
+ */
+:root {
+  /* Marca */
+  --color-primary: 209 16 45;
+  --color-primary-dark: 165 13 34;
+  --color-primary-light: 245 213 218;
+  --color-cashback: 115 65 154;
+  --color-cashback-light: 234 227 240;
+  --color-stories-ring-mid: 255 69 0;
+  --color-stories-ring-end: 255 170 0;
+
+  /* Meios de pagamento (fixos, não variam por marca) */
+  --color-pix: 55 180 170;
+  --color-pix-light: 158 234 228;
+  --color-pix-subtle: 224 245 243;
+  --color-nubank: 130 10 209;
+  --color-nubank-light: 232 213 245;
+
+  /* Feedback */
+  --color-success: 82 164 73;
+  --color-success-dark: 9 94 25;
+
+  /* Neutros */
+  --color-neutral-900: 42 42 42;
+  --color-neutral-700: 90 90 90;
+  --color-neutral-300: 215 216 221;
+  --color-neutral-100: 235 235 235;
+  --color-neutral-0: 255 255 255;
+  --color-backdrop: 26 26 26;
+}
+
+/* Marca de exemplo para validar a troca de tema: /?marca=demo
+ * Valores provisórios, serão substituídos pelos da CDLIB. */
+[data-marca="demo"] {
+  --color-primary: 0 102 204;
+  --color-primary-dark: 0 76 153;
+  --color-primary-light: 214 232 250;
+  --color-cashback: 0 128 96;
+  --color-cashback-light: 220 240 234;
+  --color-stories-ring-mid: 0 153 255;
+  --color-stories-ring-end: 102 204 255;
+}

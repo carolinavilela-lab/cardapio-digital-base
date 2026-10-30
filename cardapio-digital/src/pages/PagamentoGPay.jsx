@@ -39,7 +39,7 @@ export function PagamentoGPay() {
       </div>
 
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 bg-white border-t border-neutral-100 p-4">
-        <button onClick={handlePay} className="w-full flex items-center justify-center gap-3 p-4 rounded-lg bg-[#2b2b2b] text-white active:scale-[0.99] transition-transform">
+        <button onClick={handlePay} className="w-full flex items-center justify-center gap-3 p-4 rounded-lg bg-neutral-900 text-white active:scale-[0.99] transition-transform">
           <img src="/icons/gpay-mark-white.svg" alt="Google Pay" className="h-6" />
           <span className="w-px h-5 bg-white/30" />
           <span className="font-brand font-semibold text-[14px] tracking-wide">VISA •••• 1234</span>

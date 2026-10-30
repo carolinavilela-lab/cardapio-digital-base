@@ -15,7 +15,7 @@ export function CartFloatingBar() {
       <button
         onClick={() => { trackEvent(EVENTS.OPEN_CART, { item_count: count, cart_total: total }); navigate('/carrinho') }}
         className="w-full flex items-center justify-between bg-primary text-white rounded-xl px-4 py-3 active:scale-[0.99] transition-transform"
-        style={{ boxShadow: '0 6px 20px rgba(209,16,45,0.35)' }}
+        style={{ boxShadow: '0 6px 20px rgb(var(--color-primary) / 0.35)' }}
       >
         <div className="flex items-center gap-2">
           <div className="relative">

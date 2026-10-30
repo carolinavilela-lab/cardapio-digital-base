@@ -1,8 +1,10 @@
+import { color } from '../theme/brands'
+
 export const cupons = [
   {
     id: 'pix',
     icon: '/icons/pix.svg',
-    iconBg: '#E0F5F3',
+    iconBg: color('pix-subtle'),
     title: 'Desconto de R$ 5,00',
     subtitle: 'Pagando com Pix você ganha desconto',
     code: 'PRIMEIRACOMPRA',
@@ -16,7 +18,7 @@ export const cupons = [
   {
     id: 'nupay',
     icon: '/icons/nubank.svg',
-    iconBg: '#E8D5F5',
+    iconBg: color('nubank-light'),
     title: 'Desconto de R$ 5,00',
     subtitle: 'Pagando com NuPay você ganha desconto',
     code: 'NUPAY5',
@@ -30,7 +32,7 @@ export const cupons = [
   {
     id: 'entrega',
     icon: null,
-    iconBg: '#F5D5DA',
+    iconBg: color('primary-light'),
     title: 'Desconto de R$ 5,00 na entrega',
     subtitle: 'Compre R$ 45,00 e ganhe desconto',
     code: 'FRETE5',

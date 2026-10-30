@@ -21,7 +21,7 @@ export function CashbackTab({ isIdentified }) {
             <p className="font-brand font-bold text-[24px] text-white leading-none">Cashback</p>
           )}
         </div>
-        <span className="flex items-center gap-1.5 rounded-full px-2 py-1.5" style={{ backgroundColor: 'rgba(42,42,42,0.5)' }}>
+        <span className="flex items-center gap-1.5 rounded-full px-2 py-1.5 bg-neutral-900/50">
           <span className="w-5 h-5 rounded-full bg-cashback flex items-center justify-center shrink-0">
             <DollarSign size={11} strokeWidth={2.5} className="text-white" />
           </span>
