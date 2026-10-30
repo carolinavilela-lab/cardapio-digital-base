@@ -1,3 +1,5 @@
+import { color } from '../theme/brands'
+
 export const restaurant = {
   name: 'Fast Burguer',
   status: 'Sempre aberto',
@@ -12,7 +14,7 @@ export const cashbackSlides = [
     value: '3% cashback',
     caption: 'compre e ganhe após a entrega',
     image: '/img/cashback.png',
-    bg: '#73419A',
+    bg: color('cashback'),
     icon: 'image',
   },
   {
@@ -20,7 +22,7 @@ export const cashbackSlides = [
     value: 'R$ 5,00 de desconto',
     caption: 'na entrega · pedido mín. R$ 30,00',
     image: '/img/cupom-entrega.png',
-    bg: '#52A449',
+    bg: color('success'),
     icon: 'image',
   },
   {
@@ -28,7 +30,7 @@ export const cashbackSlides = [
     value: '5% de desconto',
     caption: 'pagando o pedido com Pix',
     image: '/icons/pix.svg',
-    bg: '#37B4AA',
+    bg: color('pix'),
     icon: 'pix',
   },
 ]

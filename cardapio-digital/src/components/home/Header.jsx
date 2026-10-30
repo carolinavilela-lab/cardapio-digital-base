@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Search, Share2 } from 'lucide-react'
 import { restaurant } from '../../data/menu'
 import { StoriesViewer } from './StoriesViewer'
+import { color } from '../../theme/brands'
 
 function Dot() {
   return <span className="w-1 h-1 rounded-full bg-neutral-700 shrink-0" />
 }
 
-export function Header({ bg = '#73419A' }) {
+export function Header({ bg = color('cashback') }) {
   const [storiesOpen, setStoriesOpen] = useState(false)
 
   return (
@@ -39,7 +40,7 @@ export function Header({ bg = '#73419A' }) {
               <div
                 className="absolute inset-0 rounded-full animate-ring-spin"
                 style={{
-                  background: 'conic-gradient(from 0deg, #D1102D 0%, #ff4500 30%, #ffaa00 50%, #ff4500 70%, #D1102D 100%)',
+                  background: `conic-gradient(from 0deg, ${color('primary')} 0%, ${color('stories-ring-mid')} 30%, ${color('stories-ring-end')} 50%, ${color('stories-ring-mid')} 70%, ${color('primary')} 100%)`,
                 }}
               />
               {/* Separador branco */}
@@ -57,7 +58,7 @@ export function Header({ bg = '#73419A' }) {
 
           {/* Nome */}
           <div className="px-4 pt-2 text-center">
-            <h1 className="font-brand font-bold text-[18px] leading-none text-[#2b2b2b]">
+            <h1 className="font-brand font-bold text-[18px] leading-none text-neutral-900">
               {restaurant.name}
             </h1>
           </div>

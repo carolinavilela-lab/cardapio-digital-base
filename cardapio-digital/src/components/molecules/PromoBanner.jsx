@@ -7,8 +7,7 @@ function PromoSlide({ promo }) {
 
   return (
     <div
-      className="relative w-full h-full rounded-xl overflow-hidden flex items-center gap-4 px-5 py-4"
-      style={{ background: isCoupon ? '#D1102D' : '#73419A' }}
+      className={`relative w-full h-full rounded-xl overflow-hidden flex items-center gap-4 px-5 py-4 ${isCoupon ? 'bg-primary' : 'bg-cashback'}`}
     >
       {/* Círculos decorativos */}
       <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full opacity-20 bg-white" />

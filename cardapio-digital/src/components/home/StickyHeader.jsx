@@ -19,7 +19,7 @@ export function StickyHeader({ activeTab, onSelectTab, showStore }) {
               className="w-full h-full object-cover object-bottom"
             />
           </div>
-          <h2 className="flex-1 min-w-0 font-brand font-bold text-[18px] leading-none text-[#2b2b2b] truncate">
+          <h2 className="flex-1 min-w-0 font-brand font-bold text-[18px] leading-none text-neutral-900 truncate">
             {restaurant.name}
           </h2>
           <div className="flex items-center gap-4 shrink-0">
