@@ -30,6 +30,7 @@ export const onlinePayments = [
 export const onDeliveryPayments = [
   { id: 'dinheiro', name: 'Dinheiro', online: false },
   { id: 'cartao',   name: 'Cartão',   online: false },
+  { id: 'multi',    name: 'Usar mais de um pagamento', desc: 'Combinar formas de pagamento', online: false },
 ]
 
 export const cardBrands = ['Mastercard', 'Visa', 'Elo', 'American Express', 'Discover', 'Banrisul', 'Hipercard', 'Green card']

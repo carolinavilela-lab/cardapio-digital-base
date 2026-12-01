@@ -185,7 +185,8 @@ export function DinheiroSheet({ open, onClose, total, onSemTroco, onConfirm, onP
 
   const trocoNum = parseInt(troco || '0', 10) / 100
   const trocoDisplay = troco ? `R$ ${formatBRL(trocoNum)}` : ''
-  const canConfirm = trocoNum > 0
+  // O valor em dinheiro precisa ser maior que o total para gerar troco
+  const canConfirm = trocoNum > total
 
   return (
     <BottomSheet isOpen={open} onClose={onClose}>
@@ -193,34 +194,34 @@ export function DinheiroSheet({ open, onClose, total, onSemTroco, onConfirm, onP
         <p className="font-brand font-bold text-[16px] text-neutral-900">Precisa de troco?</p>
         <p className="font-brand text-[13px] text-neutral-700 mt-1">Seu pedido fechou em R$ {formatBRL(total)}</p>
 
-        <label className="block font-brand text-[13px] text-neutral-900 mt-4 mb-2">Troco para (opcional)</label>
+        <label className="block font-brand font-bold text-[13px] text-neutral-900 mt-4 mb-2">Valor a ser pago*</label>
         <input
           value={trocoDisplay}
           onChange={(e) => setTroco(e.target.value.replace(/\D/g, ''))}
           inputMode="numeric"
           placeholder="R$ 0,00"
-          className="w-full h-14 px-4 rounded-lg border border-neutral-300 font-brand text-[16px] text-neutral-900 placeholder:text-neutral-700 outline-none focus:border-primary transition-colors"
+          className="w-full h-[51px] px-4 rounded-lg border border-primary font-brand text-[14px] text-neutral-900 placeholder:text-neutral-700 outline-none focus:border-primary transition-colors"
         />
 
         <div className="flex flex-col gap-2 mt-4">
-          <button onClick={onSemTroco} className="w-full h-12 rounded-lg border-2 border-primary text-primary font-brand font-extrabold text-[14px] active:scale-[0.99] transition-transform">
+          <button onClick={onSemTroco} className="w-full h-12 rounded-lg border border-primary text-primary font-brand font-extrabold text-[14px] active:scale-[0.99] transition-transform">
             Não preciso de troco
           </button>
           <button
             onClick={() => canConfirm && onConfirm(`Troco para ${trocoDisplay}`)}
             disabled={!canConfirm}
-            className={`w-full h-12 rounded-lg font-brand font-extrabold text-[14px] transition-colors ${canConfirm ? 'bg-primary text-white active:scale-[0.99]' : 'bg-neutral-100 text-neutral-700'}`}
+            className={`w-full h-12 rounded-lg font-brand font-extrabold text-[14px] transition-colors ${canConfirm ? 'bg-primary text-white active:scale-[0.99]' : 'bg-neutral-300 text-neutral-700'}`}
           >
             Confirmar
           </button>
         </div>
 
         <div className="mt-4 rounded-xl bg-pix-light p-3">
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex items-center justify-center gap-2 mb-3">
             <img src="/icons/pix.svg" alt="" className="w-6 h-6" />
-            <span className="font-brand font-semibold text-[13px] text-neutral-900">Pague online e agilize sua entrega</span>
+            <span className="font-brand text-[12px] text-neutral-900">Pague online e agilize sua entrega</span>
           </div>
-          <button onClick={onPix} className="w-full h-11 rounded-lg border-2 border-pix text-pix font-brand font-extrabold text-[14px] active:scale-[0.99] transition-transform">
+          <button onClick={onPix} className="w-full h-12 rounded-lg border border-pix bg-white/40 text-pix font-brand font-extrabold text-[14px] active:scale-[0.99] transition-transform">
             Pagar com Pix
           </button>
         </div>
