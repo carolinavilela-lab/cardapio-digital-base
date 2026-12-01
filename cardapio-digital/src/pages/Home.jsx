@@ -10,7 +10,10 @@ import { SectionTitle } from '../components/home/SectionTitle'
 import { ProductRow } from '../components/home/ProductRow'
 import { BottomNav } from '../components/home/BottomNav'
 import { CartFloatingBar } from '../components/home/CartFloatingBar'
-import { DestaquesCarousel } from '../components/home/DestaquesCarousel'
+// Destaques em vídeo: versão ainda em teste, desativada por enquanto.
+// Para reativar, descomente o import abaixo e o <DestaquesCarousel /> no JSX.
+// import { DestaquesCarousel } from '../components/home/DestaquesCarousel'
+import { DestaquesGrid } from '../components/home/DestaquesGrid'
 import { ReorderCarousel } from '../components/home/ReorderCarousel'
 import { useTheme } from '../hooks/useTheme'
 
@@ -73,8 +76,6 @@ export function Home() {
         <Header bg={headerBg} isDark={isDark} onToggleTheme={toggleTheme} />
       </div>
       <CashbackBanner onSlideChange={setHeaderBg} />
-      <ReorderCarousel />
-      <DestaquesCarousel />
       <StickyHeader
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -82,6 +83,9 @@ export function Home() {
         isDark={isDark}
         onToggleTheme={toggleTheme}
       />
+      <ReorderCarousel />
+      {/* <DestaquesCarousel /> */}
+      <DestaquesGrid />
 
       <main className="pb-20 bg-neutral-100 dark:bg-dark-bg">
         {sections.map((section) => (
