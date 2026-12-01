@@ -37,7 +37,7 @@ export function ConfirmAddSheet({ open, productName, initialQty = 1, initialObs 
     >
       {/* Ilustração + título */}
       <div className="flex flex-col items-center gap-4 px-4 pt-2 pb-4">
-        <img src="/img/cart-success.png" alt="" className="w-[120px] h-[124px] object-contain" />
+        <img src="/img/cart-success-v2.png" alt="" className="w-[136px] h-[125px] object-contain" />
         <p className="font-brand font-semibold text-[16px] leading-5 text-neutral-900 text-center">
           {productName} adicionado ao carrinho
         </p>
