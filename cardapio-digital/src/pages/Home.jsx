@@ -11,6 +11,7 @@ import { ProductRow } from '../components/home/ProductRow'
 import { BottomNav } from '../components/home/BottomNav'
 import { CartFloatingBar } from '../components/home/CartFloatingBar'
 import { DestaquesCarousel } from '../components/home/DestaquesCarousel'
+import { ReorderCarousel } from '../components/home/ReorderCarousel'
 import { useTheme } from '../hooks/useTheme'
 
 export function Home() {
@@ -72,6 +73,7 @@ export function Home() {
         <Header bg={headerBg} isDark={isDark} onToggleTheme={toggleTheme} />
       </div>
       <CashbackBanner onSlideChange={setHeaderBg} />
+      <ReorderCarousel />
       <DestaquesCarousel />
       <StickyHeader
         activeTab={activeTab}
