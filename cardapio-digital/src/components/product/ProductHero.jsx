@@ -4,7 +4,7 @@ import { TagDiscount, TagCashback } from '../ui/Tags'
 
 const roundBtn = 'w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center active:scale-90 transition-transform'
 
-export function ProductHero({ product, video, onBack, onShare }) {
+export function ProductHero({ product, video, onBack, onShare, cashbackAmount }) {
   const [expanded, setExpanded] = useState(false)
   const hasMedia = Boolean(video || product.image)
 
@@ -75,14 +75,14 @@ export function ProductHero({ product, video, onBack, onShare }) {
           </div>
         </div>
 
-        {/* Cashback que vai ganhar */}
-        {product.cashbackValue && (
+        {/* Cashback que vai ganhar (calculado a partir do % de cashback do produto) */}
+        {product.cashback && cashbackAmount && (
           <div className="inline-flex self-start items-center gap-1.5 bg-cashback-light rounded-full pl-1 pr-2.5 py-1">
             <span className="w-5 h-5 rounded-full bg-cashback flex items-center justify-center shrink-0">
               <DollarSign size={11} strokeWidth={2.5} className="text-white" />
             </span>
             <span className="font-brand text-[12px] leading-none text-neutral-900">
-              Você vai ganhar <b className="font-semibold">R$ {product.cashbackValue}</b> de cashback
+              Você vai ganhar <b className="font-semibold">R$ {cashbackAmount}</b> de cashback
             </span>
           </div>
         )}

@@ -8,7 +8,6 @@ export const productDetails = {
     oldPrice: '55,90',
     discount: '17',
     cashback: '5',
-    cashbackValue: '5,90',
     optionGroups: [
       {
         id: 'molho',

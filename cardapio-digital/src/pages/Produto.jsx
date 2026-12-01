@@ -74,6 +74,11 @@ export function Produto() {
 
   const extrasTotal = selectedOptions.reduce((sum, o) => sum + parseBRL(o.price), 0)
 
+  // Cashback sobre o valor que está sendo montado (produto + adicionais) × quantidade
+  const cashbackAmount = product.cashback
+    ? formatBRL((total * qty * parseBRL(product.cashback)) / 100)
+    : null
+
   const buildCartItem = (qty, obs) => ({
     productId: product.id,
     name: product.name,
@@ -189,7 +194,7 @@ export function Produto() {
       <ProductScrollHeader product={product} show={showScrollHeader} onBack={() => navigate(-1)} onShare={handleShare} />
 
       <div ref={heroRef}>
-        <ProductHero product={product} video={productVideos[id]} onBack={() => navigate(-1)} onShare={handleShare} />
+        <ProductHero product={product} video={productVideos[id]} onBack={() => navigate(-1)} onShare={handleShare} cashbackAmount={cashbackAmount} />
       </div>
 
       {product.optionGroups.length > 0 && <ProductSearch value={search} onChange={setSearch} />}
