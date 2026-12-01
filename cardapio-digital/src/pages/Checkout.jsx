@@ -2,27 +2,28 @@ import { Fragment, useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ChevronLeft, ChevronDown, ChevronUp,
-  User, DollarSign, CheckCircle2, Zap,
+  User, DollarSign, CheckCircle2, Clock,
 } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useOrder } from '../context/OrderContext'
 import {
   deliveryOptions, savedAddresses, onlinePayments, onDeliveryPayments, cardBrands,
-  CASHBACK_BALANCE,
 } from '../data/checkout'
-import { formatBRL } from '../utils/currency'
 import { useCheckoutTotals } from '../hooks/useCheckoutTotals'
 import { trackEvent, EVENTS } from '../lib/amplitude'
-import { Timeline } from '../components/checkout/Timeline'
+import { CouponCarousel } from '../components/cart/CouponCarousel'
 import { BottomSheet } from '../components/molecules/BottomSheet'
 import {
   ICONS, PIX_OPT,
-  Trocar, Radio, Box, BoxTitle, Divider, Row,
-  DeliveryRow, PagueAgoraBand, PaymentRow,
+  Trocar, Radio, Box, ActiveBox, DoneBox, Divider,
+  DeliveryRow, PagueAgoraBand, PaymentRow, PaymentIcon, FastTag,
   Totals, DinheiroSheet, MotivosPagarAgora,
 } from '../components/checkout/CheckoutPieces'
 
-const STICKY_H = 96
+const STICKY_H = 56
+
+// Rótulo do card de "onde receber" depois de escolhido
+const WHERE_LABEL = { pickup: 'Buscar no local', local: 'Consumir no local' }
 
 const formatPhone = (d = '') => {
   d = d.replace(/\D/g, '')
@@ -127,8 +128,15 @@ export function Checkout() {
   const selectCartao = (brand) => { setCartaoOpen(false); selectPayment({ id: 'cartao', name: 'Cartão', subtitle: brand, online: false }) }
   const selectPixFromSheet = () => { setDinheiroOpen(false); setCartaoOpen(false); selectPayment(PIX_OPT) }
 
-  const toggleCashback = () => {
-    setUseCashback((v) => { setToast(!v ? 'Cashback aplicado' : 'Cashback removido'); return !v })
+  // Cupons: o card "Aplicar cashback" liga/desliga o desconto de cashback no total
+  const [couponId, setCouponId] = useState(null)
+  const isCouponApplied = (id) => (id === 'cashback' ? useCashback : couponId === id)
+  const toggleCoupon = (id) => {
+    if (id === 'cashback') {
+      setUseCashback((v) => { setToast(!v ? 'Cashback aplicado' : 'Cashback removido'); return !v })
+      return
+    }
+    setCouponId((cur) => (cur === id ? null : id))
   }
 
   const handleMainButton = () => {
@@ -170,81 +178,84 @@ export function Checkout() {
 
   const buttonLabel = !where ? 'Escolha onde receber' : !payment ? 'Escolha como pagar' : 'Ir para pagamento'
 
+  const WhereIcon = where ? (ICONS[where.icon] || ICONS.home) : null
+
   return (
     <div className="max-w-[440px] mx-auto bg-neutral-100 min-h-screen relative">
-      <div className="sticky top-0 z-30">
-        <header className="flex items-center justify-between px-4 py-2 bg-white border-b border-neutral-100">
-          <div className="flex items-center gap-2 py-1">
-            <button onClick={() => navigate('/carrinho')} aria-label="Voltar" className="text-neutral-900 active:scale-90 transition-transform">
-              <ChevronLeft size={20} />
-            </button>
-            <span className="font-brand font-medium text-[14px] leading-none text-neutral-900">Finalizar pedido</span>
-          </div>
+      <header className="sticky top-0 z-30 flex items-center justify-between h-14 px-4 bg-white">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate('/carrinho')} aria-label="Voltar" className="text-neutral-900 active:scale-90 transition-transform">
+            <ChevronLeft size={22} />
+          </button>
+          <span className="font-brand font-medium text-[14px] leading-none text-neutral-900">Finalizar pedido</span>
+        </div>
+        {!done && (
           <span className="bg-success text-white font-brand font-medium text-[12px] leading-none px-1.5 py-1 rounded">Ambiente seguro</span>
-        </header>
-        <Timeline where={where} payment={payment} />
-      </div>
+        )}
+      </header>
 
-      <div className="flex flex-col gap-3 py-3" style={{ paddingBottom: bottomH + 24 }}>
+      <div className="flex flex-col gap-3 py-4" style={{ paddingBottom: bottomH + 24 }}>
         {/* Quem */}
-        <Box className="px-4 py-4">
-          <div className="flex items-center gap-3">
+        <DoneBox label="Será entregue para">
+          <div className="flex items-center gap-3 px-4 py-5">
             <User size={18} className="text-neutral-700 shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="font-brand font-semibold text-[13px] leading-tight text-neutral-900 truncate">{customer?.name || 'Cliente'}</p>
-              <p className="font-brand text-[12px] leading-tight text-neutral-700">{formatPhone(customer?.phone)}</p>
+              <p className="font-brand text-[12px] leading-tight text-neutral-700 mt-1">{formatPhone(customer?.phone)}</p>
             </div>
-            <Trocar onClick={() => navigate('/identificacao')} />
+            <Trocar onClick={() => navigate('/identificacao?returnTo=/checkout')} />
           </div>
-        </Box>
+        </DoneBox>
 
         {/* Onde */}
         {!where ? (
-          <Box className="pb-2" boxRef={ondeRef} shake={shakeBox === 'onde'}>
-            <BoxTitle>Escolha onde receber</BoxTitle>
-            <Divider />
+          <ActiveBox title="Escolha onde receber" boxRef={ondeRef} shake={shakeBox === 'onde'}>
             {deliveryOptions.map((opt, i) => (
               <Fragment key={opt.id}>
                 {i > 0 && <Divider />}
                 <DeliveryRow opt={opt} onSelect={() => onChooseDelivery(opt)} />
               </Fragment>
             ))}
-            <div className="bg-neutral-100 px-4 py-2">
-              <p className="font-brand font-medium text-[12px] text-neutral-700">Meus endereços</p>
-            </div>
-            {savedList.map((opt) => (
-              <DeliveryRow key={opt.id} opt={opt} onSelect={() => selectWhere(opt)} onDelete={() => setConfirmDelete(opt)} />
+            {savedList.length > 0 && (
+              <div className="bg-neutral-100 px-4 py-2">
+                <p className="font-brand font-medium text-[12px] text-neutral-900">Meus endereços</p>
+              </div>
+            )}
+            {savedList.map((opt, i) => (
+              <Fragment key={opt.id}>
+                {i > 0 && <Divider />}
+                <DeliveryRow opt={opt} onSelect={() => selectWhere(opt)} onDelete={() => setConfirmDelete(opt)} />
+              </Fragment>
             ))}
-          </Box>
+          </ActiveBox>
         ) : (
-          <Box className="pb-4">
-            <p className="px-4 pt-4 pb-3 font-brand text-[11px] text-neutral-700">Onde receber</p>
-            <Divider />
-            <div className="flex items-center gap-3 px-4 pt-4">
-              {(() => { const Icon = ICONS[where.icon] || ICONS.home; return <Icon size={18} className="shrink-0 text-neutral-700" /> })()}
+          <DoneBox label={WHERE_LABEL[where.kind] || 'No local'}>
+            <div className="flex items-center gap-3 px-4 py-4">
+              <WhereIcon size={18} className="shrink-0 text-neutral-700" />
               <div className="flex-1 min-w-0">
                 <p className="font-brand font-semibold text-[13px] leading-tight text-neutral-900">{where.title}</p>
                 {where.subtitle && (
-                  <p className={`font-brand text-[12px] leading-tight mt-0.5 ${where.subtitleGreen ? 'text-success font-bold' : 'text-neutral-700'}`}>
+                  <p className={`font-brand text-[12px] leading-snug mt-1 ${where.subtitleGreen ? 'text-success font-bold' : 'text-neutral-700'}`}>
                     {where.subtitle}
                   </p>
                 )}
-                {where.time && <p className="font-brand text-[12px] leading-tight text-neutral-700 mt-0.5">{where.time}</p>}
               </div>
               <Trocar onClick={() => { setWhere(null); setPayment(null); setPayDeliveryOpen(false) }} />
             </div>
-          </Box>
+            {where.time && (
+              <>
+                <Divider />
+                <p className="flex items-center gap-2 px-4 py-3 font-brand font-medium text-[12px] leading-none text-neutral-900">
+                  <Clock size={16} className="text-primary shrink-0" /> Previsão: {where.time}
+                </p>
+              </>
+            )}
+          </DoneBox>
         )}
 
         {/* Pagamento */}
-        {!where ? (
-          <Box className="px-4 py-4 opacity-50">
-            <p className="font-brand font-bold text-[14px] text-neutral-900">Pagamento</p>
-          </Box>
-        ) : !payment ? (
-          <Box className="pb-2" boxRef={pagRef} shake={shakeBox === 'pagamento'}>
-            <BoxTitle>Escolha como pagar</BoxTitle>
-            <Divider />
+        {where && !payment && (
+          <ActiveBox title="Escolha como pagar" boxRef={pagRef} shake={shakeBox === 'pagamento'}>
             <PagueAgoraBand />
             {onlinePayments.map((opt, i) => (
               <Fragment key={opt.id}>
@@ -252,12 +263,11 @@ export function Checkout() {
                 <PaymentRow opt={opt} tall onSelect={() => selectPayment(opt)} />
               </Fragment>
             ))}
-            <Divider />
             <button
               onClick={() => { const next = !payDeliveryOpen; setPayDeliveryOpen(next); if (next) trackEvent(EVENTS.CLICK_PAYMENT_METHODS_TAB, { tab: 'pagar_na_entrega' }) }}
-              className="w-full flex items-center justify-between px-4 py-3"
+              className="w-full flex items-center justify-between px-4 py-4 bg-neutral-100"
             >
-              <span className="font-brand font-medium text-[13px] text-neutral-900">Pagar na entrega</span>
+              <span className="font-brand font-medium text-[14px] text-neutral-900">Pagar na entrega</span>
               {payDeliveryOpen ? <ChevronUp size={18} className="text-neutral-700" /> : <ChevronDown size={18} className="text-neutral-700" />}
             </button>
             {payDeliveryOpen && onDeliveryPayments.map((opt) => (
@@ -266,54 +276,34 @@ export function Checkout() {
                 <PaymentRow opt={opt} onSelect={() => onChooseOnDelivery(opt.id)} />
               </Fragment>
             ))}
-          </Box>
-        ) : (
-          <Box className="pb-4" boxRef={doneRef}>
-            <p className="px-4 pt-4 pb-3 font-brand text-[11px] text-neutral-700">Pagamento</p>
-            <Divider />
-            <div className="flex items-center gap-3 px-4 pt-4">
-              {payment.online && payment.icon && (
-                <img src={payment.icon} alt="" className="w-8 h-8 rounded object-contain shrink-0" />
-              )}
+          </ActiveBox>
+        )}
+        {payment && (
+          <DoneBox label="Pagamento" boxRef={doneRef}>
+            <div className="flex items-center gap-3 px-4 py-4">
+              {payment.online && <span className="self-start mt-0.5"><PaymentIcon opt={payment} /></span>}
               <div className="flex-1 min-w-0">
-                <p className="font-brand font-semibold text-[13px] leading-tight text-neutral-900">{payment.name}</p>
-                <p className="font-brand text-[12px] leading-tight text-neutral-700">{payment.online ? 'Pague agora' : payment.subtitle}</p>
-                {payment.fast && (
-                  <span className="inline-flex items-center gap-1.5 mt-1 bg-pix-light rounded-lg px-2.5 py-1.5 font-brand font-medium text-[12px] leading-none text-neutral-900">
-                    <Zap size={13} className="fill-pix text-pix" /> Entrega mais rápida
-                  </span>
-                )}
+                <p className="font-brand font-semibold text-[14px] leading-tight text-neutral-900">{payment.name}</p>
+                <p className="font-brand text-[12px] leading-tight text-neutral-700 mt-1.5">{payment.online ? payment.desc : payment.subtitle}</p>
+                {payment.fast && <FastTag />}
               </div>
               <Trocar onClick={() => { trackEvent(EVENTS.CHANGE_PAYMENT_METHOD, { previous_method: payment?.id }); setPayment(null); setPayDeliveryOpen(false) }} />
             </div>
-          </Box>
+          </DoneBox>
         )}
 
         {/* Extras quando tudo escolhido */}
         {done && (
           <>
-            <Box className="px-4 py-4">
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-cashback-light flex items-center justify-center shrink-0">
-                  <DollarSign size={16} className="text-cashback" />
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="font-brand font-semibold text-[13px] leading-tight text-neutral-900">Usar cashback</p>
-                  <p className="font-brand text-[12px] leading-tight text-neutral-700">Você tem R$ {formatBRL(CASHBACK_BALANCE)} de saldo</p>
-                </div>
-                <button onClick={toggleCashback} aria-label="Usar cashback" className={`w-11 h-6 rounded-full p-0.5 shrink-0 transition-colors ${useCashback ? 'bg-cashback' : 'bg-neutral-300'}`}>
-                  <span className={`block w-5 h-5 rounded-full bg-white transition-transform ${useCashback ? 'translate-x-5' : ''}`} />
-                </button>
-              </div>
-            </Box>
+            <CouponCarousel isApplied={isCouponApplied} onToggle={toggleCoupon} />
 
             <Box className="px-4 py-4">
-              <button onClick={() => setObsOpen((o) => !o)} className="w-full flex items-center justify-between">
-                <span className="font-brand font-semibold text-[14px] text-neutral-900">Observação</span>
+              <button onClick={() => setObsOpen((o) => !o)} className="w-full flex items-center justify-between py-1">
+                <span className="font-brand font-medium text-[14px] text-neutral-900">Observação</span>
                 <ChevronDown size={18} className={`text-neutral-700 transition-transform ${obsOpen ? 'rotate-180' : ''}`} />
               </button>
               {obsOpen && (
-                <textarea rows={2} placeholder="Ex.: Tocar a campainha" className="w-full mt-3 resize-none rounded-lg border border-neutral-100 p-3 font-brand text-[14px] text-neutral-900 placeholder:text-neutral-700 outline-none focus:border-neutral-300 transition-colors" />
+                <textarea rows={2} placeholder="Ex.: Tocar a campainha" className="w-full mt-3 resize-none rounded-lg border border-neutral-300 p-3 font-brand text-[14px] text-neutral-900 placeholder:text-neutral-700 outline-none focus:border-primary transition-colors" />
               )}
             </Box>
           </>
@@ -321,23 +311,29 @@ export function Checkout() {
       </div>
 
       {/* Rodapé fixo */}
-      <div ref={bottomRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30">
-        <div className="bg-white px-6 py-3 flex flex-col gap-1 border-t border-neutral-300">
+      <div ref={bottomRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 bg-white border-t border-neutral-100">
+        <div className="px-4 py-3 flex flex-col gap-1">
           <Totals
             subtotal={subtotal} where={where} deliveryFee={deliveryFee} conv={conv}
-            useCashback={useCashback} cashbackDiscount={cashbackDiscount} cashbackEarn={cashbackEarn}
+            useCashback={useCashback} cashbackDiscount={cashbackDiscount}
             total={done ? totalFinal : subtotal + deliveryFee} compact={!done}
           />
         </div>
-        {payment && (
-          <p className="bg-white text-center font-brand text-[12px] leading-snug text-neutral-700 px-6 pb-2">
-            Concordei com a <span className="text-primary font-medium">Política de Privacidade</span> da Anota AI.
-          </p>
+        {done && (
+          <>
+            <div className="flex items-center gap-3 px-4 py-3 border-t border-neutral-100">
+              <DollarSign size={18} className="text-primary shrink-0" />
+              <span className="font-brand text-[13px] text-neutral-900">Ganhe 5% de cashback na próxima compra</span>
+            </div>
+            <p className="text-center font-brand text-[12px] leading-snug text-neutral-700 px-6 py-3 border-t border-neutral-100">
+              Concordei com a <span className="text-primary font-medium">Política de Privacidade</span> da Anota AI.
+            </p>
+          </>
         )}
-        <div className="bg-white px-4 pb-4 pt-1">
+        <div className="px-4 pb-4 pt-2 border-t border-neutral-100">
           <button
             onClick={handleMainButton}
-            className={`w-full flex items-center justify-center p-4 rounded-lg font-brand font-extrabold text-[14px] transition-colors ${done ? 'bg-primary text-white active:scale-[0.99]' : 'bg-neutral-100 text-neutral-700'}`}
+            className={`w-full flex items-center justify-center p-4 rounded-lg font-brand font-extrabold text-[14px] transition-colors ${done ? 'bg-primary text-white active:scale-[0.99]' : 'bg-neutral-300 text-neutral-700'}`}
           >
             {buttonLabel}
           </button>

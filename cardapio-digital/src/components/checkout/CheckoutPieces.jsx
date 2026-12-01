@@ -1,6 +1,6 @@
-import { Fragment, useState, useEffect } from 'react'
-import { Home, Store, UtensilsCrossed, ChevronDown, ChevronUp, DollarSign, Zap, HelpCircle, ShoppingBag, Shield } from 'lucide-react'
-import { onlinePayments, onDeliveryPayments, formatBRL, CONVENIENCE_FEE, CASHBACK_BALANCE } from '../../data/menu'
+import { useState, useEffect } from 'react'
+import { Home, Store, UtensilsCrossed, Zap, HelpCircle, ShoppingBag, Shield } from 'lucide-react'
+import { onlinePayments, formatBRL } from '../../data/menu'
 import { BottomSheet } from '../molecules/BottomSheet'
 
 export const ICONS = { home: Home, store: Store, utensils: UtensilsCrossed }
@@ -8,7 +8,7 @@ export const PIX_OPT = onlinePayments.find((p) => p.id === 'pix')
 
 export function Trocar({ onClick }) {
   return (
-    <button onClick={onClick} className="shrink-0 border-2 border-primary text-primary rounded-lg px-4 py-2 font-brand font-bold text-[13px] active:scale-95 transition-transform">
+    <button onClick={onClick} className="shrink-0 px-1 py-2 font-brand font-bold text-[14px] leading-none text-primary active:opacity-70 transition-opacity">
       Trocar
     </button>
   )
@@ -16,17 +16,42 @@ export function Trocar({ onClick }) {
 
 export function Radio({ selected }) {
   return (
-    <span className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition-colors ${selected ? 'border-primary' : 'border-neutral-700'}`}>
+    <span className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition-colors ${selected ? 'border-primary' : 'border-neutral-900'}`}>
       {selected && <span className="w-3 h-3 rounded-full bg-primary" />}
     </span>
   )
 }
 
+// Card branco de etapa (ou de conteúdo simples)
 export function Box({ children, className = '', boxRef, shake }) {
   return (
-    <div ref={boxRef} className={`bg-white rounded-[24px] mx-2 ${shake ? 'animate-shake' : ''} ${className}`}>
+    <div ref={boxRef} className={`bg-white rounded-[16px] mx-2 ${shake ? 'animate-shake' : ''} ${className}`}>
       {children}
     </div>
+  )
+}
+
+// Etapa ativa: borda e header vermelhos
+export function ActiveBox({ title, children, boxRef, shake }) {
+  return (
+    <div
+      ref={boxRef}
+      className={`mx-2 rounded-[16px] border-2 border-primary bg-white overflow-hidden ${shake ? 'animate-shake' : ''}`}
+    >
+      <h3 className="bg-primary px-4 py-3 font-brand font-bold text-[14px] leading-none text-white">{title}</h3>
+      {children}
+    </div>
+  )
+}
+
+// Etapa concluída: rótulo em cinza + conteúdo
+export function DoneBox({ label, children, boxRef }) {
+  return (
+    <Box boxRef={boxRef}>
+      <p className="px-4 pt-4 pb-3 font-brand font-medium text-[12px] leading-none text-neutral-700">{label}</p>
+      <Divider />
+      {children}
+    </Box>
   )
 }
 
@@ -41,8 +66,8 @@ export function Divider() {
 export function Row({ label, value, valueClass = 'text-neutral-700' }) {
   return (
     <div className="flex items-center justify-between">
-      <span className="font-brand text-[13px] text-neutral-700">{label}</span>
-      <span className={`font-brand text-[13px] ${valueClass}`}>{value}</span>
+      <span className="font-brand text-[12px] text-neutral-700">{label}</span>
+      <span className={`font-brand text-[12px] ${valueClass}`}>{value}</span>
     </div>
   )
 }
@@ -50,12 +75,12 @@ export function Row({ label, value, valueClass = 'text-neutral-700' }) {
 export function DeliveryRow({ opt, onSelect, onDelete }) {
   const Icon = ICONS[opt.icon] || Home
   return (
-    <button onClick={onSelect} className="w-full flex items-center gap-2 px-4 py-3 text-left">
-      <Icon size={16} className="text-primary shrink-0" />
+    <button onClick={onSelect} className="w-full flex items-center gap-3 px-4 py-4 text-left">
+      <Icon size={18} className="text-primary shrink-0 self-start mt-0.5" />
       <div className="flex-1 min-w-0">
-        <p className="font-brand font-semibold text-[12px] leading-tight text-neutral-900">{opt.title}</p>
+        <p className="font-brand font-semibold text-[13px] leading-tight text-neutral-900">{opt.title}</p>
         {opt.subtitle && (
-          <p className={`font-brand text-[11px] leading-tight mt-0.5 ${opt.subtitleGreen ? 'text-success font-bold' : 'text-neutral-700 font-medium'}`}>
+          <p className={`font-brand text-[12px] leading-tight mt-1 ${opt.subtitleGreen ? 'text-success font-bold' : 'text-neutral-700'}`}>
             {opt.subtitle}
           </p>
         )}
@@ -64,7 +89,7 @@ export function DeliveryRow({ opt, onSelect, onDelete }) {
             role="button"
             tabIndex={0}
             onClick={(e) => { e.stopPropagation(); onDelete() }}
-            className="inline-block font-brand text-[11px] text-neutral-700 underline mt-1 cursor-pointer"
+            className="inline-block font-brand font-semibold text-[12px] text-neutral-900 mt-2 cursor-pointer"
           >
             Excluir
           </span>
@@ -77,35 +102,56 @@ export function DeliveryRow({ opt, onSelect, onDelete }) {
 
 export function PagueAgoraBand() {
   return (
-    <div className="flex items-center justify-between bg-neutral-100 px-4 py-3">
+    <div className="flex items-center justify-between bg-neutral-100 px-4 py-2.5">
       <div>
-        <p className="font-brand font-bold text-[14px] leading-tight text-neutral-900">Pague agora</p>
-        <p className="font-brand text-[12px] leading-tight text-neutral-700 mt-0.5">Pague online para agilizar a entrega</p>
+        <p className="font-brand font-medium text-[14px] leading-tight text-neutral-900">Pague agora</p>
+        <p className="font-brand text-[10px] leading-tight text-neutral-700 mt-0.5">Pague online para agilizar a entrega</p>
       </div>
-      <span className="shrink-0 bg-success text-white font-brand font-bold text-[12px] leading-none px-3 py-2 rounded-lg">Mais rápido</span>
+      <span className="shrink-0 bg-success text-white font-brand font-semibold text-[10px] leading-none px-1.5 py-1 rounded">Mais rápido</span>
     </div>
+  )
+}
+
+// Ícone genérico de cartão (sem asset de marca)
+function CardIcon() {
+  return (
+    <svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="27" height="19" rx="3" fill="#2F9BEF" />
+      <rect x="0.5" y="4.5" width="27" height="3.5" fill="#1B4F7A" />
+      <rect x="3.5" y="12" width="9" height="2.5" rx="1" fill="#FFFFFF" opacity="0.85" />
+    </svg>
+  )
+}
+
+export function PaymentIcon({ opt }) {
+  if (opt.iconKind === 'card') return <span className="w-8 h-8 flex items-center justify-center shrink-0"><CardIcon /></span>
+  if (!opt.icon) return null
+  return <img src={opt.icon} alt="" className="w-8 h-8 rounded object-contain shrink-0" />
+}
+
+export function FastTag() {
+  return (
+    <span className="inline-flex items-center gap-1 mt-2 bg-pix-light/60 rounded px-1.5 py-1 font-brand font-medium text-[10px] leading-none text-neutral-900">
+      <Zap size={10} className="fill-neutral-900 text-neutral-900" /> Entrega mais rápida
+    </span>
   )
 }
 
 export function PaymentRow({ opt, onSelect, tall }) {
   return (
-    <button onClick={onSelect} className={`w-full flex items-center gap-3 px-4 text-left ${tall ? 'h-[100px]' : 'py-4'}`}>
-      {opt.icon && <img src={opt.icon} alt="" className="w-8 h-8 rounded object-contain shrink-0" />}
+    <button onClick={onSelect} className={`w-full flex items-center gap-3 px-4 text-left ${tall ? 'min-h-[100px] py-4' : 'py-4'}`}>
+      <span className="self-start mt-0.5"><PaymentIcon opt={opt} /></span>
       <div className="flex-1 min-w-0">
         <p className="font-brand font-semibold text-[14px] leading-tight text-neutral-900">{opt.name}</p>
-        {opt.desc && <p className="font-brand text-[12px] leading-tight text-neutral-700 mt-0.5">{opt.desc}</p>}
-        {opt.fast && (
-          <span className="inline-flex items-center gap-1.5 mt-2 bg-pix-light rounded-lg px-2.5 py-1.5 font-brand font-medium text-[12px] leading-none text-neutral-900">
-            <Zap size={13} className="fill-pix text-pix" /> Entrega mais rápida
-          </span>
-        )}
+        {opt.desc && <p className="font-brand text-[12px] leading-tight text-neutral-700 mt-1.5">{opt.desc}</p>}
+        {opt.fast && <FastTag />}
       </div>
       <Radio selected={false} />
     </button>
   )
 }
 
-export function Totals({ subtotal, where, deliveryFee, conv, useCashback, cashbackDiscount, cashbackEarn, total, compact }) {
+export function Totals({ subtotal, where, deliveryFee, conv, useCashback, cashbackDiscount, total, compact }) {
   return (
     <>
       <Row label="Subtotal" value={`R$ ${formatBRL(subtotal)}`} />
@@ -123,21 +169,12 @@ export function Totals({ subtotal, where, deliveryFee, conv, useCashback, cashba
         />
       )}
       {!compact && useCashback && cashbackDiscount > 0 && (
-        <Row label="Desconto cashback" value={`- R$ ${formatBRL(cashbackDiscount)}`} valueClass="text-success" />
+        <Row label="Desconto cashback" value={`- R$ ${formatBRL(cashbackDiscount)}`} valueClass="text-success font-semibold" />
       )}
-      <div className="flex items-center justify-between pt-1">
+      <div className="flex items-center justify-between pt-0.5">
         <span className="font-brand font-bold text-[16px] text-neutral-900">Total</span>
         <span className="font-brand font-bold text-[16px] text-neutral-900">R$ {formatBRL(total)}</span>
       </div>
-      {!compact && !useCashback && (
-        <div className="flex items-center gap-1.5 pt-0.5">
-          <span className="w-4 h-4 rounded-full bg-cashback flex items-center justify-center shrink-0">
-            <DollarSign size={10} className="text-white" />
-          </span>
-          <span className="font-brand text-[12px] text-neutral-700">Você vai receber de cashback</span>
-          <span className="ml-auto font-brand font-bold text-[13px] text-cashback">R$ {formatBRL(cashbackEarn)}</span>
-        </div>
-      )}
     </>
   )
 }
