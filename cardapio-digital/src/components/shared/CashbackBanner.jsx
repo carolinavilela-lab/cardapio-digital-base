@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Check } from 'lucide-react'
 import { cashbackSlides } from '../../data/menu'
 
 function SlideIcon({ slide }) {
@@ -14,8 +16,37 @@ function SlideIcon({ slide }) {
   )
 }
 
+function SlideCta({ slide, activated, onActivate }) {
+  const navigate = useNavigate()
+  if (!slide.cta) return null
+
+  if (slide.ctaType === 'activate') {
+    return (
+      <button
+        onClick={() => onActivate(slide.id)}
+        disabled={activated}
+        className="shrink-0 inline-flex items-center gap-1 h-7 px-3 rounded-full bg-black/25 text-white font-brand font-bold text-[12px] leading-none active:scale-95 transition-transform disabled:active:scale-100"
+      >
+        {activated && <Check size={12} strokeWidth={3} />}
+        {activated ? 'Ativado' : slide.cta}
+      </button>
+    )
+  }
+
+  return (
+    <button
+      onClick={() => navigate('/promos')}
+      className="shrink-0 inline-flex items-center h-7 px-3 rounded-full bg-black/25 text-white font-brand font-bold text-[12px] leading-none active:scale-95 transition-transform"
+    >
+      {slide.cta}
+    </button>
+  )
+}
+
 export function CashbackBanner({ onSlideChange }) {
   const [idx, setIdx] = useState(0)
+  const [activated, setActivated] = useState({})
+  const activate = (id) => setActivated((prev) => ({ ...prev, [id]: true }))
   const count = cashbackSlides.length
 
   const next = useCallback(() => setIdx((i) => (i + 1) % count), [count])
@@ -42,14 +73,18 @@ export function CashbackBanner({ onSlideChange }) {
         {cashbackSlides.map((slide) => (
           <div
             key={slide.id}
-            className="w-full shrink-0 flex items-center gap-4 p-4 pr-8"
+            className="w-full shrink-0 flex items-center gap-3 p-4 pr-8"
             style={{ backgroundColor: slide.bg }}
           >
             <SlideIcon slide={slide} />
             <div className="flex-1 min-w-0 flex flex-col justify-center text-white">
-              <p className="font-brand font-extrabold text-[18px] leading-none">{slide.value}</p>
-              <p className="font-brand font-medium text-[12px] leading-none mt-2 truncate">{slide.caption}</p>
+              {slide.eyebrow && (
+                <p className="font-brand font-bold text-[10px] leading-none tracking-wide opacity-90">{slide.eyebrow}</p>
+              )}
+              <p className="font-brand font-extrabold text-[18px] leading-none mt-1.5 truncate">{slide.value}</p>
+              <p className="font-brand font-medium text-[12px] leading-none mt-1.5 truncate">{slide.caption}</p>
             </div>
+            <SlideCta slide={slide} activated={Boolean(activated[slide.id])} onActivate={activate} />
           </div>
         ))}
       </div>

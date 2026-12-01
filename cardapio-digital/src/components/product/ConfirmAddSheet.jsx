@@ -2,16 +2,16 @@ import { useState, useEffect } from 'react'
 import { BottomSheet } from '../molecules/BottomSheet'
 import { QtyStepper } from '../ui/QtyStepper'
 
-export function ConfirmAddSheet({ open, productName, initialObs = '', onContinue, onGoToCart, onClose }) {
-  const [qty, setQty] = useState(1)
+export function ConfirmAddSheet({ open, productName, initialQty = 1, initialObs = '', onContinue, onGoToCart, onClose }) {
+  const [qty, setQty] = useState(initialQty)
   const [obs, setObs] = useState(initialObs)
 
   useEffect(() => {
     if (open) {
-      setQty(1)
+      setQty(initialQty)
       setObs(initialObs)
     }
-  }, [open, initialObs])
+  }, [open, initialQty, initialObs])
 
   return (
     <BottomSheet

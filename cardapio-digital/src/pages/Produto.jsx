@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { productDetails, productDetail, productVideos } from '../data/menu'
 import { trackEvent, EVENTS } from '../lib/amplitude'
 import { ProductHero } from '../components/product/ProductHero'
@@ -22,6 +22,7 @@ export function Produto() {
 
   const [selected, setSelected] = useState({})
   const [observation, setObservation] = useState('')
+  const [qty, setQty] = useState(1)
   const [search, setSearch] = useState('')
   const [showScrollHeader, setShowScrollHeader] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -105,6 +106,20 @@ export function Produto() {
     navigate(goToCart ? '/carrinho' : '/')
   }
 
+  const handleShare = async () => {
+    const url = window.location.href
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product.name, url })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      setToast({ text: 'Link do produto copiado', kind: 'success' })
+    } catch (err) {
+      if (err?.name !== 'AbortError') setToast({ text: 'Não foi possível compartilhar agora' })
+    }
+  }
+
   const handleSubmit = () => {
     if (requiredMet) {
       trackEvent(EVENTS.PRODUCT_SELECTION, { product_id: product.id, product_name: product.name })
@@ -124,7 +139,7 @@ export function Produto() {
     setShakeGroupId(firstUnmet.id)
     setTimeout(() => setShakeGroupId(null), 600)
 
-    setToast(`Escolha pelo menos ${firstUnmet.min} item em "${firstUnmet.name}" para continuar`)
+    setToast({ text: `Escolha pelo menos ${firstUnmet.min} item em "${firstUnmet.name}" para continuar` })
   }
 
   // Scroll automático para opcionais obrigatórios (vindo do Stories)
@@ -171,13 +186,13 @@ export function Produto() {
 
   return (
     <div className="max-w-[440px] mx-auto bg-neutral-100 min-h-screen relative">
-      <ProductScrollHeader product={product} show={showScrollHeader} onBack={() => navigate(-1)} />
+      <ProductScrollHeader product={product} show={showScrollHeader} onBack={() => navigate(-1)} onShare={handleShare} />
 
       <div ref={heroRef}>
-        <ProductHero product={product} video={productVideos[id]} onBack={() => navigate(-1)} />
+        <ProductHero product={product} video={productVideos[id]} onBack={() => navigate(-1)} onShare={handleShare} />
       </div>
 
-      <ProductSearch value={search} onChange={setSearch} />
+      {product.optionGroups.length > 0 && <ProductSearch value={search} onChange={setSearch} />}
 
       <main className="pb-28 flex flex-col gap-2">
         {product.optionGroups.map((group) => (
@@ -194,11 +209,18 @@ export function Produto() {
         <ObservationCard value={observation} onChange={setObservation} />
       </main>
 
-      <ProductBottomBar total={formatBRL(total)} enabled={requiredMet} onSubmit={handleSubmit} />
+      <ProductBottomBar
+        total={formatBRL(total * qty)}
+        qty={qty}
+        onQtyChange={setQty}
+        enabled={requiredMet}
+        onSubmit={handleSubmit}
+      />
 
       <ConfirmAddSheet
         open={confirmOpen}
         productName={product.name}
+        initialQty={qty}
         initialObs={observation}
         onClose={() => setConfirmOpen(false)}
         onContinue={(qty, obs) => handleAdd(qty, obs, false)}
@@ -209,8 +231,10 @@ export function Produto() {
       {toast && (
         <div className="fixed bottom-[96px] left-1/2 -translate-x-1/2 z-50 w-[calc(100%-32px)] max-w-[408px] animate-toast-in">
           <div className="flex items-center gap-2 bg-neutral-900 text-white rounded-xl px-4 py-3 shadow-lg">
-            <AlertCircle size={18} className="shrink-0 text-white" />
-            <span className="font-brand text-[13px] leading-snug">{toast}</span>
+            {toast.kind === 'success'
+              ? <CheckCircle2 size={18} className="shrink-0 text-white" />
+              : <AlertCircle size={18} className="shrink-0 text-white" />}
+            <span className="font-brand text-[13px] leading-snug">{toast.text}</span>
           </div>
         </div>
       )}

@@ -11,6 +11,7 @@ import { ProductRow } from '../components/home/ProductRow'
 import { BottomNav } from '../components/home/BottomNav'
 import { CartFloatingBar } from '../components/home/CartFloatingBar'
 import { DestaquesCarousel } from '../components/home/DestaquesCarousel'
+import { useTheme } from '../hooks/useTheme'
 
 export function Home() {
   const navigate = useNavigate()
@@ -20,6 +21,7 @@ export function Home() {
   const sectionRefs = useRef({})
   const headerRef = useRef(null)
   const lockScrollSpy = useRef(false)
+  const { isDark, toggleTheme } = useTheme()
 
   useEffect(() => {
     trackEvent(EVENTS.INITSCREEN_OPEN)
@@ -65,29 +67,35 @@ export function Home() {
   }, [])
 
   return (
-    <div className="max-w-[440px] mx-auto bg-white min-h-screen relative">
+    <div className={`${isDark ? 'dark' : ''} max-w-[440px] mx-auto bg-white dark:bg-dark-bg min-h-screen relative`}>
       <div ref={headerRef}>
-        <Header bg={headerBg} />
+        <Header bg={headerBg} isDark={isDark} onToggleTheme={toggleTheme} />
       </div>
       <CashbackBanner onSlideChange={setHeaderBg} />
       <DestaquesCarousel />
-      <StickyHeader activeTab={activeTab} onSelectTab={handleSelectTab} showStore={showStoreBar} />
+      <StickyHeader
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        showStore={showStoreBar}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+      />
 
-      <main className="pb-20 bg-neutral-100">
+      <main className="pb-20 bg-neutral-100 dark:bg-dark-bg">
         {sections.map((section) => (
           <section
             key={section.id}
             data-sec-id={section.id}
             ref={(el) => { sectionRefs.current[section.id] = el }}
           >
-            <SectionTitle>{section.title}</SectionTitle>
-            <div className="bg-white rounded-[24px] overflow-hidden">
+            <SectionTitle tag={section.tag}>{section.title}</SectionTitle>
+            <div className="bg-white dark:bg-dark-surface rounded-[24px] overflow-hidden">
               <div className="h-6" />
               {section.products.map((product, i) => (
                 <Fragment key={product.id}>
                   {i > 0 && (
                     <div className="px-4 py-4">
-                      <div className="h-px bg-neutral-100" />
+                      <div className="h-px bg-neutral-100 dark:bg-dark-line" />
                     </div>
                   )}
                   <ProductRow product={product} onClick={() => navigate(`/produto/${product.id}`)} />
@@ -99,7 +107,7 @@ export function Home() {
         ))}
 
         <div className="py-4 text-center">
-          <p className="font-brand text-[12px] text-neutral-700">Gostou do nosso menu? Peça já!</p>
+          <p className="font-brand text-[12px] text-neutral-700 dark:text-dark-muted">Gostou do nosso menu? Peça já!</p>
         </div>
       </main>
 

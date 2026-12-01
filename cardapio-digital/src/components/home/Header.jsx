@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { Search, Share2 } from 'lucide-react'
+import { Search, Share2, Moon, Sun } from 'lucide-react'
 import { restaurant } from '../../data/menu'
 import { StoriesViewer } from './StoriesViewer'
 
 function Dot() {
-  return <span className="w-1 h-1 rounded-full bg-neutral-700 shrink-0" />
+  return <span className="w-1 h-1 rounded-full bg-neutral-700 dark:bg-dark-muted shrink-0" />
 }
 
-export function Header({ bg = '#73419A' }) {
+export function Header({ bg = '#73419A', isDark = false, onToggleTheme }) {
   const [storiesOpen, setStoriesOpen] = useState(false)
 
   return (
@@ -19,13 +19,20 @@ export function Header({ bg = '#73419A' }) {
         </div>
 
         {/* Card branco de informações */}
-        <div className="relative -mt-6 bg-white rounded-[24px]">
+        <div className="relative -mt-6 bg-white dark:bg-dark-surface rounded-[24px]">
           {/* Linha de botões + logo */}
           <div className="relative h-12 flex items-center justify-end gap-4 px-4">
-            <button className="text-neutral-900 active:scale-90 transition-transform" aria-label="Buscar">
+            <button className="text-neutral-900 dark:text-white active:scale-90 transition-transform" aria-label="Buscar">
               <Search size={18} strokeWidth={2} />
             </button>
-            <button className="text-neutral-900 active:scale-90 transition-transform" aria-label="Compartilhar">
+            <button
+              onClick={onToggleTheme}
+              className="text-neutral-900 dark:text-white active:scale-90 transition-transform"
+              aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+            >
+              {isDark ? <Sun size={18} strokeWidth={2} /> : <Moon size={18} strokeWidth={2} />}
+            </button>
+            <button className="text-neutral-900 dark:text-white active:scale-90 transition-transform" aria-label="Compartilhar">
               <Share2 size={18} strokeWidth={2} />
             </button>
 
@@ -43,7 +50,7 @@ export function Header({ bg = '#73419A' }) {
                 }}
               />
               {/* Separador branco */}
-              <div className="absolute inset-[3px] rounded-full bg-white" />
+              <div className="absolute inset-[3px] rounded-full bg-white dark:bg-dark-surface" />
               {/* Logo */}
               <div className="absolute inset-[5px] rounded-full bg-primary overflow-hidden">
                 <img
@@ -57,18 +64,18 @@ export function Header({ bg = '#73419A' }) {
 
           {/* Nome */}
           <div className="px-4 pt-2 text-center">
-            <h1 className="font-brand font-bold text-[18px] leading-none text-[#2b2b2b]">
+            <h1 className="font-brand font-bold text-[18px] leading-none text-[#2b2b2b] dark:text-white">
               {restaurant.name}
             </h1>
           </div>
 
           {/* Infos */}
           <div className="flex items-center justify-center gap-2 px-4 pt-2 pb-4">
-            <span className="font-brand text-[12px] text-neutral-700 whitespace-nowrap">{restaurant.status}</span>
+            <span className="font-brand text-[12px] text-neutral-700 dark:text-dark-muted whitespace-nowrap">{restaurant.status}</span>
             <Dot />
-            <span className="font-brand text-[12px] text-neutral-700 whitespace-nowrap">{restaurant.minOrder}</span>
+            <span className="font-brand text-[12px] text-neutral-700 dark:text-dark-muted whitespace-nowrap">{restaurant.minOrder}</span>
             <Dot />
-            <span className="font-brand font-bold text-[12px] text-neutral-900 whitespace-nowrap">Mais informações</span>
+            <span className="font-brand font-bold text-[12px] text-neutral-900 dark:text-white whitespace-nowrap">Mais informações</span>
           </div>
         </div>
       </header>

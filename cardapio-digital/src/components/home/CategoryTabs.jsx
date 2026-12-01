@@ -14,9 +14,9 @@ function BottomSheet({ open, onClose, activeId, onSelect }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full max-w-[440px] bg-white rounded-t-[24px] pb-8 animate-slide-up">
+      <div className="relative w-full max-w-[440px] bg-white dark:bg-dark-surface rounded-t-[24px] pb-8 animate-slide-up">
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
-          <p className="font-brand font-bold text-[16px] text-neutral-900">Categorias</p>
+          <p className="font-brand font-bold text-[16px] text-neutral-900 dark:text-white">Categorias</p>
           <button onClick={onClose} className="text-neutral-700 active:scale-90 transition-transform">
             <X size={20} />
           </button>
@@ -29,7 +29,7 @@ function BottomSheet({ open, onClose, activeId, onSelect }) {
                 key={tab.id}
                 onClick={() => { onSelect(tab.id); onClose() }}
                 className={`w-full text-left px-5 py-3 font-brand font-semibold text-[14px] transition-colors active:bg-neutral-100 ${
-                  active ? 'text-primary bg-primary/5' : 'text-neutral-900'
+                  active ? 'text-primary dark:text-primary-onDark bg-primary/5' : 'text-neutral-900 dark:text-white'
                 }`}
               >
                 {tab.label}
@@ -57,11 +57,11 @@ export function CategoryTabs({ activeId, onSelect }) {
   }, [activeId])
 
   return (
-    <div className="bg-white">
+    <div className="bg-white dark:bg-dark-surface">
       <div className="flex items-center h-12">
         <button
           onClick={() => setSheetOpen(true)}
-          className="shrink-0 flex items-center justify-center w-12 h-12 text-neutral-900 border-r border-neutral-100"
+          className="shrink-0 flex items-center justify-center w-12 h-12 text-neutral-900 dark:text-white border-r border-neutral-100 dark:border-dark-line"
           aria-label="Menu de categorias"
         >
           <Menu size={18} strokeWidth={2} />
@@ -82,13 +82,13 @@ export function CategoryTabs({ activeId, onSelect }) {
               >
                 <span
                   className={`font-brand font-bold text-[12px] leading-none whitespace-nowrap ${
-                    active ? 'text-primary' : 'text-neutral-700'
+                    active ? 'text-primary dark:text-primary-onDark' : 'text-neutral-700 dark:text-dark-muted'
                   }`}
                 >
                   {tab.label}
                 </span>
                 <span
-                  className={`h-[2px] w-6 rounded-full ${active ? 'bg-primary' : 'bg-transparent'}`}
+                  className={`h-[2px] w-6 rounded-full ${active ? 'bg-primary dark:bg-primary-onDark' : 'bg-transparent'}`}
                 />
               </button>
             )
