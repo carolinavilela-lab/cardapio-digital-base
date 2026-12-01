@@ -193,7 +193,7 @@ export function Checkout() {
     setToast(!where ? 'Escolha onde quer receber para continuar' : 'Escolha como deseja pagar para continuar')
   }
 
-  const buttonLabel = !where ? 'Escolha onde receber' : !payment ? 'Escolha como pagar' : 'Ir para pagamento'
+  const buttonLabel = !where ? 'Escolha onde receber' : !payment ? 'Escolha como pagar' : payment.online ? 'Ir para pagamento' : 'Fazer pedido'
 
   const WhereIcon = where ? (ICONS[where.icon] || ICONS.home) : null
 
