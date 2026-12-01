@@ -1,15 +1,17 @@
-import { Fragment, useState, useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ShoppingCart } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useOrder } from '../context/OrderContext'
 import { getPopularProducts, parseBRL, formatBRL, cashbackSlides } from '../data/menu'
 import { trackEvent, EVENTS } from '../lib/amplitude'
-import { CashbackBanner } from '../components/home/CashbackBanner'
 import { CashbackPill } from '../components/ui/CashbackPill'
-import { TagDiscount, TagCashback } from '../components/ui/Tags'
 import { CartItemRow } from '../components/cart/CartItemRow'
 import { PopularSection } from '../components/cart/PopularSection'
+import { CouponCarousel } from '../components/cart/CouponCarousel'
+
+// Banner fixo de cashback do carrinho (sem carrossel, como no mock)
+const cartBanner = cashbackSlides.find((s) => s.id === 'cashback')
 
 export function Carrinho() {
   const navigate = useNavigate()
@@ -22,7 +24,6 @@ export function Carrinho() {
   }
   const popular = getPopularProducts()
   const isEmpty = items.length === 0
-  const [bannerBg, setBannerBg] = useState(cashbackSlides[0].bg)
 
   useEffect(() => {
     trackEvent(EVENTS.CART_OPEN, { item_count: items.length, cart_total: total })
@@ -54,10 +55,6 @@ export function Carrinho() {
             <ChevronLeft size={22} />
           </button>
           <h1 className="flex-1 font-brand font-semibold text-[16px] leading-none text-neutral-900">Carrinho</h1>
-          <div className="flex items-center gap-1 shrink-0">
-            <TagDiscount value="25" />
-            <TagCashback value="3" />
-          </div>
         </div>
       </header>
 
@@ -90,9 +87,13 @@ export function Carrinho() {
       ) : (
         /* ----- Carrinho com itens ----- */
         <>
-          {/* Banner + início do carrinho integrados (efeito da home) */}
-          <div className="transition-colors duration-500 pb-7" style={{ backgroundColor: bannerBg }}>
-            <CashbackBanner onSlideChange={setBannerBg} />
+          {/* Banner de cashback + início do carrinho integrados */}
+          <div className="flex items-center gap-4 px-4 pt-4 pb-10" style={{ backgroundColor: cartBanner.bg }}>
+            <img src={cartBanner.image} alt="" className="w-16 h-16 object-contain shrink-0 pointer-events-none" />
+            <div className="flex-1 min-w-0 text-white">
+              <p className="font-brand font-extrabold text-[18px] leading-none">3% cashback</p>
+              <p className="font-brand font-medium text-[12px] leading-none mt-2">compre e ganhe após a entrega</p>
+            </div>
           </div>
 
           <div className="relative -mt-6 bg-white rounded-[24px]">
@@ -119,19 +120,23 @@ export function Carrinho() {
                 ))}
               </div>
 
-              {/* Divisor após o último item */}
-              <div className="h-px bg-neutral-100 mt-4" />
-
-              <button
-                onClick={() => { trackEvent(EVENTS.ADD_MORE_PRODUCTS); navigate('/') }}
-                className="w-full text-center py-6 font-brand font-bold text-[13px] text-primary active:scale-[0.99] transition-transform"
-              >
-                Adicionar mais produtos
-              </button>
+              <div className="h-6" />
           </div>
 
           {/* Peça também */}
           <PopularSection products={popular} onAdd={addPopular} />
+
+          {/* Cupons */}
+          <div className="pt-4">
+            <CouponCarousel />
+          </div>
+
+          <button
+            onClick={() => { trackEvent(EVENTS.ADD_MORE_PRODUCTS); navigate('/') }}
+            className="w-full text-center py-6 font-brand font-bold text-[14px] text-primary active:scale-[0.99] transition-transform"
+          >
+            Adicionar mais produtos
+          </button>
 
           <div className="h-28" />
 
