@@ -47,12 +47,14 @@ export function OrderProvider({ children }) {
       return next
     })
   }
-  const [phoneVerified, setPhoneVerifiedState] = useState(() => {
-    try { return localStorage.getItem('phone_verified') === '1' } catch { return false }
+  // Telefone (só dígitos) que passou pelo OTP. Trocar o número na identificação exige OTP de novo.
+  const [verifiedPhone, setVerifiedPhoneState] = useState(() => {
+    try { return localStorage.getItem('verified_phone') || '' } catch { return '' }
   })
-  const setPhoneVerified = (v) => {
-    setPhoneVerifiedState(v)
-    try { localStorage.setItem('phone_verified', v ? '1' : '0') } catch { /* sem storage */ }
+  const setVerifiedPhone = (phone) => {
+    const d = (phone || '').replace(/\D/g, '')
+    setVerifiedPhoneState(d)
+    try { localStorage.setItem('verified_phone', d) } catch { /* sem storage */ }
   }
 
   useEffect(() => {
@@ -147,7 +149,7 @@ export function OrderProvider({ children }) {
       newAddress, setNewAddress,
       orderTotal, setOrderTotal,
       cashbackEarned, setCashbackEarned,
-      savedCards, addSavedCard, phoneVerified, setPhoneVerified,
+      savedCards, addSavedCard, verifiedPhone, setVerifiedPhone,
     }}>
       {children}
     </OrderContext.Provider>

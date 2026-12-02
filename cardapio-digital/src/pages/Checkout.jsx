@@ -41,7 +41,7 @@ export function Checkout() {
   const { total: subtotal, items: cartItems } = useCart()
   const {
     customer, newAddress, setNewAddress, setOrderTotal, setCashbackEarned, setDelivery, placeOrder,
-    savedCards, addSavedCard, phoneVerified, setPhoneVerified,
+    savedCards, addSavedCard, verifiedPhone, setVerifiedPhone,
   } = useOrder()
 
   const [removedIds, setRemovedIds] = useState([])
@@ -455,9 +455,9 @@ export function Checkout() {
       {creditoOpen && (
         <CartaoCreditoFlow
           phone={customer?.phone}
-          needsOtp={!phoneVerified}
+          needsOtp={verifiedPhone !== (customer?.phone || '').replace(/\D/g, '')}
           onCancel={() => setCreditoOpen(false)}
-          onPhoneVerified={() => setPhoneVerified(true)}
+          onPhoneVerified={() => setVerifiedPhone(customer?.phone)}
           onCardSaved={onCardSaved}
         />
       )}
