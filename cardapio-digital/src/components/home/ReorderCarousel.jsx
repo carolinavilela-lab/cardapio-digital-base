@@ -69,7 +69,7 @@ function QtyBadge({ qty }) {
 
 function ReorderCard({ order }) {
   const navigate = useNavigate()
-  const { addItem, clear } = useCart()
+  const { addItem } = useCart()
   const items = resolveItems(order)
 
   if (!items.length) return null
@@ -77,9 +77,8 @@ function ReorderCard({ order }) {
   const listed = items.slice(0, MAX_LISTED)
   const rest = items.length - listed.length
 
-  // Peça de novo: o carrinho passa a ter exatamente os itens desse pedido
+  // Peça de novo: soma os itens do pedido ao carrinho (itens iguais juntam a quantidade)
   const handleReorder = () => {
-    clear()
     items.forEach(({ product, qty }) => {
       addItem({
         productId: product.id,
