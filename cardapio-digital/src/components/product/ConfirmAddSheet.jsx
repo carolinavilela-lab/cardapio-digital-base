@@ -2,16 +2,16 @@ import { useState, useEffect } from 'react'
 import { BottomSheet } from '../molecules/BottomSheet'
 import { QtyStepper } from '../ui/QtyStepper'
 
-export function ConfirmAddSheet({ open, productName, initialObs = '', onContinue, onGoToCart, onClose }) {
-  const [qty, setQty] = useState(1)
+export function ConfirmAddSheet({ open, productName, initialQty = 1, initialObs = '', onContinue, onGoToCart, onClose }) {
+  const [qty, setQty] = useState(initialQty)
   const [obs, setObs] = useState(initialObs)
 
   useEffect(() => {
     if (open) {
-      setQty(1)
+      setQty(initialQty)
       setObs(initialObs)
     }
-  }, [open, initialObs])
+  }, [open, initialQty, initialObs])
 
   return (
     <BottomSheet
@@ -37,7 +37,7 @@ export function ConfirmAddSheet({ open, productName, initialObs = '', onContinue
     >
       {/* Ilustração + título */}
       <div className="flex flex-col items-center gap-4 px-4 pt-2 pb-4">
-        <img src="/img/cart-success.png" alt="" className="w-[120px] h-[124px] object-contain" />
+        <img src="/img/cart-success-v2.png" alt="" className="w-[136px] h-[125px] object-contain" />
         <p className="font-brand font-semibold text-[16px] leading-5 text-neutral-900 text-center">
           {productName} adicionado ao carrinho
         </p>

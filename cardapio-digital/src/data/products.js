@@ -8,7 +8,6 @@ export const productDetails = {
     oldPrice: '55,90',
     discount: '17',
     cashback: '5',
-    cashbackValue: '5,90',
     optionGroups: [
       {
         id: 'molho',
@@ -157,6 +156,14 @@ export const productDetails = {
         ],
       },
     ],
+  },
+  agua: {
+    id: 'agua',
+    name: 'Água mineral 500ml',
+    description: 'Água mineral sem gás, servida gelada. Garrafa 500ml.',
+    price: '4,00',
+    cashback: '5',
+    optionGroups: [],
   },
   'coca-cola': {
     id: 'coca-cola',

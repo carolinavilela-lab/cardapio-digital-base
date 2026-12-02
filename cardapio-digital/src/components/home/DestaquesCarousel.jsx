@@ -111,9 +111,9 @@ export function DestaquesCarousel() {
   }
 
   return (
-    <div className="bg-neutral-100">
+    <div className="bg-neutral-100 dark:bg-dark-bg">
       <div className="px-4 pt-4 pb-0">
-        <p className="font-brand font-bold text-[14px] leading-none text-neutral-900">Destaques</p>
+        <p className="font-brand font-bold text-[14px] leading-none text-neutral-900 dark:text-white">Destaques</p>
       </div>
 
       <div

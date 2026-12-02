@@ -60,13 +60,13 @@ function NavItem({ icon: Icon, activeIcon: ActiveIcon, label, active, badge, onC
       {active && ActiveIcon ? (
         <ActiveIcon />
       ) : (
-        <Icon size={24} strokeWidth={2} className="text-neutral-900" />
+        <Icon size={24} strokeWidth={2} className="text-neutral-900 dark:text-white" />
       )}
-      <span className={`font-brand text-[12px] leading-none ${active ? 'font-bold text-primary' : 'font-medium text-neutral-900'}`}>
+      <span className={`font-brand text-[12px] leading-none ${active ? 'font-bold text-primary' : 'font-medium text-neutral-900 dark:text-white'}`}>
         {label}
       </span>
       {badge != null && (
-        <span className="absolute top-[10px] left-[32px] min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-primary border border-white">
+        <span className="absolute top-[10px] left-[32px] min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-primary border border-white dark:border-dark-surface">
           <span className="font-brand font-bold text-[10px] leading-none text-white">{badge}</span>
         </span>
       )}
@@ -82,7 +82,7 @@ export function BottomNav() {
   const ordersInProgress = isIdentified ? orders.filter(o => o.tab === 'andamento').length : 0
 
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 bg-white border-t border-neutral-300">
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 bg-white dark:bg-dark-surface border-t border-neutral-300 dark:border-dark-line">
       <div className="flex items-center justify-between px-4">
         <NavItem icon={Home} activeIcon={HomeActiveIcon} label="Início" active={pathname === '/'} onClick={() => navigate('/')} />
         <NavItem icon={ShoppingBag} activeIcon={OrdersActiveIcon} label="Pedidos" active={pathname.startsWith('/pedidos')} badge={ordersInProgress > 0 ? ordersInProgress : null} onClick={() => navigate('/pedidos')} />

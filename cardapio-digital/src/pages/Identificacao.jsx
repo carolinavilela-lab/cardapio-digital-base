@@ -24,7 +24,7 @@ function Field({ label, active, children }) {
       <label className="font-brand font-bold text-[13px] leading-[18px] text-neutral-900">{label}</label>
       <div
         className={`flex items-center h-[51px] px-4 rounded-lg border bg-white transition-colors ${
-          active ? 'border-primary' : 'border-neutral-100'
+          active ? 'border-primary' : 'border-neutral-300'
         }`}
       >
         {children}
@@ -58,7 +58,7 @@ export function Identificacao() {
     if (digits.length === 11 && !searchedDone) {
       setPhase('searching')
       setTimeout(() => {
-        setName(mockCustomers[digits] || '')
+        setName((prev) => mockCustomers[digits] || prev)
         setSearchedDone(true)
         setPhase('input')
       }, 1600)
@@ -73,7 +73,7 @@ export function Identificacao() {
     }
   }, [searchedDone])
 
-  const canSubmit = searchedDone && name.trim().length > 0
+  const canSubmit = phone.length === 11 && name.trim().length > 0
 
   const handleSubmit = () => {
     if (!canSubmit) return
@@ -96,7 +96,7 @@ export function Identificacao() {
           <button onClick={() => navigate(-1)} aria-label="Voltar" className="text-neutral-900 active:scale-90 transition-transform">
             <ChevronLeft size={20} />
           </button>
-          <span className="font-brand font-medium text-[14px] leading-none text-neutral-900">Identifique-se</span>
+          <span className="font-brand font-medium text-[14px] leading-none text-neutral-900">Quase lá! Identifique-se</span>
         </div>
         <span className="bg-success text-white font-brand font-medium text-[12px] leading-none px-1.5 py-1 rounded">
           Ambiente seguro
@@ -113,35 +113,33 @@ export function Identificacao() {
             onChange={handlePhone}
             onFocus={() => setPhoneFocused(true)}
             onBlur={() => setPhoneFocused(false)}
-            placeholder="(__) _____-____"
+            placeholder="(_ _) _ _ _ _ _ - _ _ _ _"
             autoFocus
+            className="flex-1 min-w-0 bg-transparent outline-none font-brand text-[14px] text-neutral-900 placeholder:text-neutral-900"
+          />
+        </Field>
+      </div>
+
+      {/* Nome (sempre visível; preenchido automaticamente se o número já é cliente) */}
+      <div className="px-4 pb-4">
+        <Field label="Seu nome e sobrenome:" active={nameFocused}>
+          <input
+            ref={nameRef}
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value.replace(/[0-9]/g, ''))}
+            onFocus={() => setNameFocused(true)}
+            onBlur={() => setNameFocused(false)}
+            placeholder="Nome e sobrenome"
             className="flex-1 min-w-0 bg-transparent outline-none font-brand text-[14px] text-neutral-900 placeholder:text-neutral-700"
           />
         </Field>
       </div>
 
-      {/* Nome (revelado após a busca) */}
-      {searchedDone && (
-        <div className="px-4 pb-4 animate-fade-in">
-          <Field label="Seu nome e sobrenome:" active={nameFocused}>
-            <input
-              ref={nameRef}
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value.replace(/[0-9]/g, ''))}
-              onFocus={() => setNameFocused(true)}
-              onBlur={() => setNameFocused(false)}
-              placeholder="Nome e sobrenome"
-              className="flex-1 min-w-0 bg-transparent outline-none font-brand text-[14px] text-neutral-900 placeholder:text-neutral-700"
-            />
-          </Field>
-        </div>
-      )}
-
       {/* Helper */}
-      <div className="px-4 pt-2">
-        <p className="text-center font-brand text-[12px] leading-snug text-neutral-700">
-          Para realizar seu pedido vamos precisar de suas informações, este é um ambiente protegido.
+      <div className="px-4 pt-6">
+        <p className="text-center font-brand text-[12px] leading-[18px] text-neutral-700">
+          Usamos seu WhatsApp para avisar o andamento do seu pedido.<br />Seus dados estão seguros.
         </p>
       </div>
 
@@ -154,7 +152,7 @@ export function Identificacao() {
           onClick={handleSubmit}
           disabled={!canSubmit}
           className={`w-full flex items-center justify-center px-4 py-[15px] rounded-lg font-brand font-extrabold text-[14px] transition-colors ${
-            canSubmit ? 'bg-primary text-white active:scale-[0.99]' : 'bg-neutral-100 text-neutral-700'
+            canSubmit ? 'bg-primary text-white active:scale-[0.99]' : 'bg-neutral-300 text-neutral-700'
           }`}
         >
           Avançar

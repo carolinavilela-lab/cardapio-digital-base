@@ -2,27 +2,33 @@ import { Fragment, useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ChevronLeft, ChevronDown, ChevronUp,
-  User, DollarSign, CheckCircle2, Zap,
+  User, DollarSign, CheckCircle2, Clock, X,
 } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useOrder } from '../context/OrderContext'
 import {
   deliveryOptions, savedAddresses, onlinePayments, onDeliveryPayments, cardBrands,
-  CASHBACK_BALANCE,
 } from '../data/checkout'
-import { formatBRL } from '../utils/currency'
+import { formatBRL } from '../data/menu'
+import { MultiPagamento } from '../components/checkout/MultiPagamento'
+import { CartaoCreditoFlow } from '../components/checkout/CartaoCreditoFlow'
+import { LoadingScreen } from '../components/checkout/LoadingScreen'
+import { partTitle, partDetail } from '../components/checkout/multiPayment'
 import { useCheckoutTotals } from '../hooks/useCheckoutTotals'
 import { trackEvent, EVENTS } from '../lib/amplitude'
-import { Timeline } from '../components/checkout/Timeline'
+import { CheckoutDiscounts } from '../components/checkout/CheckoutDiscounts'
 import { BottomSheet } from '../components/molecules/BottomSheet'
 import {
   ICONS, PIX_OPT,
-  Trocar, Radio, Box, BoxTitle, Divider, Row,
-  DeliveryRow, PagueAgoraBand, PaymentRow,
+  Trocar, Radio, Box, ActiveBox, DoneBox, Divider,
+  DeliveryRow, PagueAgoraBand, PaymentRow, PaymentIcon, FastTag,
   Totals, DinheiroSheet, MotivosPagarAgora,
 } from '../components/checkout/CheckoutPieces'
 
-const STICKY_H = 96
+const STICKY_H = 56
+
+// Rótulo do card de "onde receber" depois de escolhido
+const WHERE_LABEL = { pickup: 'Buscar no local', local: 'Consumir no local' }
 
 const formatPhone = (d = '') => {
   d = d.replace(/\D/g, '')
@@ -33,7 +39,10 @@ const formatPhone = (d = '') => {
 export function Checkout() {
   const navigate = useNavigate()
   const { total: subtotal, items: cartItems } = useCart()
-  const { customer, newAddress, setNewAddress, setOrderTotal, setCashbackEarned, setDelivery, placeOrder } = useOrder()
+  const {
+    customer, newAddress, setNewAddress, setOrderTotal, setCashbackEarned, setDelivery, placeOrder,
+    savedCards, addSavedCard, verifiedPhone, setVerifiedPhone,
+  } = useOrder()
 
   const [removedIds, setRemovedIds] = useState([])
   const [confirmDelete, setConfirmDelete] = useState(null)
@@ -52,7 +61,8 @@ export function Checkout() {
   const [where, setWhere] = useState(addressOption || null)
   const [payment, setPayment] = useState(null)
   const [payDeliveryOpen, setPayDeliveryOpen] = useState(false)
-  const [useCashback, setUseCashback] = useState(true)
+  // Desconto do pedido: 'cashback' | id do cupom | null (só um por pedido)
+  const [discountId, setDiscountId] = useState(null)
   const [obsOpen, setObsOpen] = useState(false)
   const [toast, setToast] = useState(null)
   const [shakeBox, setShakeBox] = useState(null)
@@ -60,6 +70,9 @@ export function Checkout() {
   const [pendingMethod, setPendingMethod] = useState(null)
   const [dinheiroOpen, setDinheiroOpen] = useState(false)
   const [cartaoOpen, setCartaoOpen] = useState(false)
+  const [multiOpen, setMultiOpen] = useState(false)
+  const [creditoOpen, setCreditoOpen] = useState(false)
+  const [processing, setProcessing] = useState(false)
 
   const ondeRef = useRef(null)
   const pagRef = useRef(null)
@@ -68,8 +81,8 @@ export function Checkout() {
   const [bottomH, setBottomH] = useState(180)
 
   const done = where && payment
-  const { deliveryFee, conv, cashbackEarn, cashbackDiscount, totalFinal } = useCheckoutTotals({
-    subtotal, where, payment, useCashback,
+  const { deliveryFee, conv, cashbackEarn, discount, discountLabel, totalFinal } = useCheckoutTotals({
+    subtotal, where, payment, discountId,
   })
 
   useEffect(() => {
@@ -80,7 +93,7 @@ export function Checkout() {
 
   useLayoutEffect(() => {
     if (bottomRef.current) setBottomH(bottomRef.current.offsetHeight)
-  }, [where, payment, useCashback])
+  }, [where, payment, discountId])
 
   const scrollToBox = (ref) => {
     if (!ref.current) return
@@ -115,20 +128,48 @@ export function Checkout() {
     setPayment(opt)
     trackEvent(EVENTS.PAYMENT_METHOD_OPTION, { payment_method: opt.id, payment_name: opt.name, online: opt.online })
     setPayDeliveryOpen(false)
-    setUseCashback(true)
-    setToast('Forma de pagamento selecionada')
+    const toastByMethod = { dinheiro: 'Dinheiro selecionado', cartao: 'Cartão selecionado' }
+    setToast(opt.savedCard ? 'Cartão de crédito selecionado' : toastByMethod[opt.id] || 'Forma de pagamento selecionada')
     setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 90)
   }
 
   const onChooseOnDelivery = (method) => { setPendingMethod(method); setMotivosOpen(true) }
   const motivosPagarAgora = () => { setMotivosOpen(false); setPayDeliveryOpen(false); setTimeout(() => scrollToBox(pagRef), 90) }
-  const motivosOk = () => { setMotivosOpen(false); if (pendingMethod === 'dinheiro') setDinheiroOpen(true); else setCartaoOpen(true) }
+  const motivosOk = () => {
+    setMotivosOpen(false)
+    if (pendingMethod === 'dinheiro') setDinheiroOpen(true)
+    else if (pendingMethod === 'multi') setMultiOpen(true)
+    else setCartaoOpen(true)
+  }
+  const selectMulti = (parts) => {
+    setMultiOpen(false)
+    window.scrollTo({ top: 0 })
+    selectPayment({ id: 'multi', name: 'Usar mais de uma forma de pagamento', online: false, parts, subtitle: parts.map((p) => `${partTitle(p)} R$ ${formatBRL(p.valor)}`).join(' + ') })
+  }
   const selectDinheiro = (trocoTxt) => { setDinheiroOpen(false); selectPayment({ id: 'dinheiro', name: 'Dinheiro', subtitle: trocoTxt, online: false }) }
   const selectCartao = (brand) => { setCartaoOpen(false); selectPayment({ id: 'cartao', name: 'Cartão', subtitle: brand, online: false }) }
+  // Cartão de crédito novo: abre a jornada (OTP na 1ª vez → cadastro iFood Pago)
+  const onCardSaved = (card) => { addSavedCard(card); setCreditoOpen(false); window.scrollTo({ top: 0 }); selectPayment(card) }
+  // Cartões ficam vinculados ao telefone que passou pelo OTP: trocar o número esconde os cartões
+  const phoneDigits = (customer?.phone || '').replace(/\D/g, '')
+  const myCards = savedCards.filter((c) => c.phone === phoneDigits)
+  const ADD_CARD = { id: 'credito', name: 'Adicionar cartão de crédito', desc: 'Aceitamos as principais bandeiras', iconKind: 'cardAdd', chevron: true, online: true }
+  const onlineList = onlinePayments.flatMap((opt) => (opt.id !== 'credito' ? [opt] : myCards.length ? [...myCards, ADD_CARD] : [opt]))
+  const onChooseOnline = (opt) => {
+    if (opt.id === 'credito') {
+      trackEvent(EVENTS.PAYMENT_METHOD_OPTION, { payment_method: 'credito', payment_name: opt.name, online: true })
+      setToast(null)
+      setCreditoOpen(true)
+      return
+    }
+    selectPayment(opt)
+  }
   const selectPixFromSheet = () => { setDinheiroOpen(false); setCartaoOpen(false); selectPayment(PIX_OPT) }
 
-  const toggleCashback = () => {
-    setUseCashback((v) => { setToast(!v ? 'Cashback aplicado' : 'Cashback removido'); return !v })
+  // Descontos: aplicar cashback ou um cupom troca a lista pelo card "aplicado"
+  const applyDiscount = (id) => {
+    setDiscountId(id)
+    setToast(id === 'cashback' ? 'Cashback aplicado' : 'Cupom aplicado')
   }
 
   const handleMainButton = () => {
@@ -137,15 +178,16 @@ export function Checkout() {
         payment_method: payment.id,
         delivery_type: where?.kind || where?.id,
         total: totalFinal,
-        used_cashback: useCashback && cashbackDiscount > 0,
+        used_cashback: discountId === 'cashback' && discount > 0,
+        coupon_id: discountId && discountId !== 'cashback' ? discountId : undefined,
       })
       setOrderTotal(totalFinal)
       setCashbackEarned(cashbackEarn)
       const addr = where ? `${where.title}${where.subtitle ? ' — ' + where.subtitle : ''}` : ''
       setDelivery({ type: 'delivery', address: addr })
       placeOrder({
-        paymentMethod: payment.id,
-        paymentSubtitle: payment.subtitle || '',
+        paymentMethod: payment.savedCard ? 'credito' : payment.id,
+        paymentSubtitle: payment.savedCard ? `${payment.name} ${payment.desc}` : payment.subtitle || '',
         deliveryKind: where?.kind || 'address',
         address: addr,
         items: cartItems,
@@ -155,6 +197,11 @@ export function Checkout() {
         total: totalFinal,
       })
       const routes = { pix: '/pagamento/pix', nupay: '/pagamento/nupay', gpay: '/pagamento/gpay', applepay: '/pagamento/applepay' }
+      if (payment.savedCard) {
+        setProcessing(true)
+        setTimeout(() => navigate('/pedido-realizado'), 1800)
+        return
+      }
       navigate(routes[payment.id] || '/pedido-realizado')
       return
     }
@@ -168,96 +215,98 @@ export function Checkout() {
     setToast(!where ? 'Escolha onde quer receber para continuar' : 'Escolha como deseja pagar para continuar')
   }
 
-  const buttonLabel = !where ? 'Escolha onde receber' : !payment ? 'Escolha como pagar' : 'Ir para pagamento'
+  const buttonLabel = !where ? 'Escolha onde receber' : !payment ? 'Escolha como pagar' : payment.savedCard ? 'Concluir pagamento' : payment.online ? 'Ir para pagamento' : 'Fazer pedido'
+
+  const WhereIcon = where ? (ICONS[where.icon] || ICONS.home) : null
 
   return (
     <div className="max-w-[440px] mx-auto bg-neutral-100 min-h-screen relative">
-      <div className="sticky top-0 z-30">
-        <header className="flex items-center justify-between px-4 py-2 bg-white border-b border-neutral-100">
-          <div className="flex items-center gap-2 py-1">
-            <button onClick={() => navigate('/carrinho')} aria-label="Voltar" className="text-neutral-900 active:scale-90 transition-transform">
-              <ChevronLeft size={20} />
-            </button>
-            <span className="font-brand font-medium text-[14px] leading-none text-neutral-900">Finalizar pedido</span>
-          </div>
+      <header className="sticky top-0 z-30 flex items-center justify-between h-14 px-4 bg-white">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate('/carrinho')} aria-label="Voltar" className="text-neutral-900 active:scale-90 transition-transform">
+            <ChevronLeft size={22} />
+          </button>
+          <span className="font-brand font-medium text-[14px] leading-none text-neutral-900">Finalizar pedido</span>
+        </div>
+        {!done && (
           <span className="bg-success text-white font-brand font-medium text-[12px] leading-none px-1.5 py-1 rounded">Ambiente seguro</span>
-        </header>
-        <Timeline where={where} payment={payment} />
-      </div>
+        )}
+      </header>
 
-      <div className="flex flex-col gap-3 py-3" style={{ paddingBottom: bottomH + 24 }}>
+      <div className="flex flex-col gap-3 py-4" style={{ paddingBottom: bottomH + 24 }}>
         {/* Quem */}
-        <Box className="px-4 py-4">
-          <div className="flex items-center gap-3">
+        <DoneBox label="Será entregue para">
+          <div className="flex items-center gap-3 px-4 py-5">
             <User size={18} className="text-neutral-700 shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="font-brand font-semibold text-[13px] leading-tight text-neutral-900 truncate">{customer?.name || 'Cliente'}</p>
-              <p className="font-brand text-[12px] leading-tight text-neutral-700">{formatPhone(customer?.phone)}</p>
+              <p className="font-brand text-[12px] leading-tight text-neutral-700 mt-1">{formatPhone(customer?.phone)}</p>
             </div>
-            <Trocar onClick={() => navigate('/identificacao')} />
+            <Trocar onClick={() => navigate('/identificacao?returnTo=/checkout')} />
           </div>
-        </Box>
+        </DoneBox>
 
         {/* Onde */}
         {!where ? (
-          <Box className="pb-2" boxRef={ondeRef} shake={shakeBox === 'onde'}>
-            <BoxTitle>Escolha onde receber</BoxTitle>
-            <Divider />
+          <ActiveBox title="Escolha onde receber" boxRef={ondeRef} shake={shakeBox === 'onde'}>
             {deliveryOptions.map((opt, i) => (
               <Fragment key={opt.id}>
                 {i > 0 && <Divider />}
                 <DeliveryRow opt={opt} onSelect={() => onChooseDelivery(opt)} />
               </Fragment>
             ))}
-            <div className="bg-neutral-100 px-4 py-2">
-              <p className="font-brand font-medium text-[12px] text-neutral-700">Meus endereços</p>
-            </div>
-            {savedList.map((opt) => (
-              <DeliveryRow key={opt.id} opt={opt} onSelect={() => selectWhere(opt)} onDelete={() => setConfirmDelete(opt)} />
+            {savedList.length > 0 && (
+              <div className="bg-neutral-100 px-4 py-2">
+                <p className="font-brand font-medium text-[12px] text-neutral-900">Meus endereços</p>
+              </div>
+            )}
+            {savedList.map((opt, i) => (
+              <Fragment key={opt.id}>
+                {i > 0 && <Divider />}
+                <DeliveryRow opt={opt} onSelect={() => selectWhere(opt)} onDelete={() => setConfirmDelete(opt)} />
+              </Fragment>
             ))}
-          </Box>
+          </ActiveBox>
         ) : (
-          <Box className="pb-4">
-            <p className="px-4 pt-4 pb-3 font-brand text-[11px] text-neutral-700">Onde receber</p>
-            <Divider />
-            <div className="flex items-center gap-3 px-4 pt-4">
-              {(() => { const Icon = ICONS[where.icon] || ICONS.home; return <Icon size={18} className="shrink-0 text-neutral-700" /> })()}
+          <DoneBox label={WHERE_LABEL[where.kind] || 'No local'}>
+            <div className="flex items-center gap-3 px-4 py-4">
+              <WhereIcon size={18} className="shrink-0 text-neutral-700" />
               <div className="flex-1 min-w-0">
                 <p className="font-brand font-semibold text-[13px] leading-tight text-neutral-900">{where.title}</p>
                 {where.subtitle && (
-                  <p className={`font-brand text-[12px] leading-tight mt-0.5 ${where.subtitleGreen ? 'text-success font-bold' : 'text-neutral-700'}`}>
+                  <p className={`font-brand text-[12px] leading-snug mt-1 ${where.subtitleGreen ? 'text-success font-bold' : 'text-neutral-700'}`}>
                     {where.subtitle}
                   </p>
                 )}
-                {where.time && <p className="font-brand text-[12px] leading-tight text-neutral-700 mt-0.5">{where.time}</p>}
               </div>
               <Trocar onClick={() => { setWhere(null); setPayment(null); setPayDeliveryOpen(false) }} />
             </div>
-          </Box>
+            {where.time && (
+              <>
+                <Divider />
+                <p className="flex items-center gap-2 px-4 py-3 font-brand font-medium text-[12px] leading-none text-neutral-900">
+                  <Clock size={16} className="text-primary shrink-0" /> Previsão: {where.time}
+                </p>
+              </>
+            )}
+          </DoneBox>
         )}
 
         {/* Pagamento */}
-        {!where ? (
-          <Box className="px-4 py-4 opacity-50">
-            <p className="font-brand font-bold text-[14px] text-neutral-900">Pagamento</p>
-          </Box>
-        ) : !payment ? (
-          <Box className="pb-2" boxRef={pagRef} shake={shakeBox === 'pagamento'}>
-            <BoxTitle>Escolha como pagar</BoxTitle>
-            <Divider />
+        {where && !payment && (
+          <ActiveBox title="Escolha como pagar" boxRef={pagRef} shake={shakeBox === 'pagamento'}>
             <PagueAgoraBand />
-            {onlinePayments.map((opt, i) => (
+            {onlineList.map((opt, i) => (
               <Fragment key={opt.id}>
                 {i > 0 && <Divider />}
-                <PaymentRow opt={opt} tall onSelect={() => selectPayment(opt)} />
+                <PaymentRow opt={opt} tall onSelect={() => onChooseOnline(opt)} />
               </Fragment>
             ))}
-            <Divider />
             <button
               onClick={() => { const next = !payDeliveryOpen; setPayDeliveryOpen(next); if (next) trackEvent(EVENTS.CLICK_PAYMENT_METHODS_TAB, { tab: 'pagar_na_entrega' }) }}
-              className="w-full flex items-center justify-between px-4 py-3"
+              className="w-full flex items-center justify-between px-4 py-4 bg-neutral-100"
             >
-              <span className="font-brand font-medium text-[13px] text-neutral-900">Pagar na entrega</span>
+              <span className="font-brand font-medium text-[14px] text-neutral-900">Pagar na entrega</span>
               {payDeliveryOpen ? <ChevronUp size={18} className="text-neutral-700" /> : <ChevronDown size={18} className="text-neutral-700" />}
             </button>
             {payDeliveryOpen && onDeliveryPayments.map((opt) => (
@@ -266,54 +315,53 @@ export function Checkout() {
                 <PaymentRow opt={opt} onSelect={() => onChooseOnDelivery(opt.id)} />
               </Fragment>
             ))}
-          </Box>
-        ) : (
-          <Box className="pb-4" boxRef={doneRef}>
-            <p className="px-4 pt-4 pb-3 font-brand text-[11px] text-neutral-700">Pagamento</p>
-            <Divider />
-            <div className="flex items-center gap-3 px-4 pt-4">
-              {payment.online && payment.icon && (
-                <img src={payment.icon} alt="" className="w-8 h-8 rounded object-contain shrink-0" />
-              )}
+          </ActiveBox>
+        )}
+        {payment && payment.id === 'multi' && (
+          <DoneBox label="Pagamento" boxRef={doneRef}>
+            <div className="flex items-center gap-3 px-4 py-4">
               <div className="flex-1 min-w-0">
-                <p className="font-brand font-semibold text-[13px] leading-tight text-neutral-900">{payment.name}</p>
-                <p className="font-brand text-[12px] leading-tight text-neutral-700">{payment.online ? 'Pague agora' : payment.subtitle}</p>
-                {payment.fast && (
-                  <span className="inline-flex items-center gap-1.5 mt-1 bg-pix-light rounded-lg px-2.5 py-1.5 font-brand font-medium text-[12px] leading-none text-neutral-900">
-                    <Zap size={13} className="fill-pix text-pix" /> Entrega mais rápida
-                  </span>
-                )}
+                <p className="font-brand font-semibold text-[14px] leading-tight text-neutral-900">{payment.name}</p>
+                <div className="flex gap-6 mt-3">
+                  {payment.parts.map((p, i) => (
+                    <div key={i} className="min-w-0">
+                      <p className="font-brand text-[12px] leading-tight text-neutral-700">{partTitle(p)}</p>
+                      <p className="font-brand font-semibold text-[12px] leading-tight text-neutral-900 mt-1">R$ {formatBRL(p.valor)}</p>
+                      <p className="font-brand text-[11px] leading-tight text-neutral-700 mt-1">{partDetail(p)}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <Trocar onClick={() => { trackEvent(EVENTS.CHANGE_PAYMENT_METHOD, { previous_method: payment?.id }); setMultiOpen(true) }} />
+            </div>
+          </DoneBox>
+        )}
+        {payment && payment.id !== 'multi' && (
+          <DoneBox label="Pagamento" boxRef={doneRef}>
+            <div className="flex items-center gap-3 px-4 py-4">
+              {payment.online && <span className="self-start mt-0.5"><PaymentIcon opt={payment} /></span>}
+              <div className="flex-1 min-w-0">
+                <p className="font-brand font-semibold text-[14px] leading-tight text-neutral-900">{payment.name}</p>
+                <p className="font-brand text-[12px] leading-tight text-neutral-700 mt-1.5">{payment.online ? payment.desc : payment.subtitle}</p>
+                {payment.fast && <FastTag />}
               </div>
               <Trocar onClick={() => { trackEvent(EVENTS.CHANGE_PAYMENT_METHOD, { previous_method: payment?.id }); setPayment(null); setPayDeliveryOpen(false) }} />
             </div>
-          </Box>
+          </DoneBox>
         )}
 
         {/* Extras quando tudo escolhido */}
         {done && (
           <>
-            <Box className="px-4 py-4">
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-cashback-light flex items-center justify-center shrink-0">
-                  <DollarSign size={16} className="text-cashback" />
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="font-brand font-semibold text-[13px] leading-tight text-neutral-900">Usar cashback</p>
-                  <p className="font-brand text-[12px] leading-tight text-neutral-700">Você tem R$ {formatBRL(CASHBACK_BALANCE)} de saldo</p>
-                </div>
-                <button onClick={toggleCashback} aria-label="Usar cashback" className={`w-11 h-6 rounded-full p-0.5 shrink-0 transition-colors ${useCashback ? 'bg-cashback' : 'bg-neutral-300'}`}>
-                  <span className={`block w-5 h-5 rounded-full bg-white transition-transform ${useCashback ? 'translate-x-5' : ''}`} />
-                </button>
-              </div>
-            </Box>
+            <CheckoutDiscounts appliedId={discountId} onApply={applyDiscount} onRemove={() => setDiscountId(null)} />
 
             <Box className="px-4 py-4">
-              <button onClick={() => setObsOpen((o) => !o)} className="w-full flex items-center justify-between">
-                <span className="font-brand font-semibold text-[14px] text-neutral-900">Observação</span>
+              <button onClick={() => setObsOpen((o) => !o)} className="w-full flex items-center justify-between py-1">
+                <span className="font-brand font-medium text-[14px] text-neutral-900">Observação</span>
                 <ChevronDown size={18} className={`text-neutral-700 transition-transform ${obsOpen ? 'rotate-180' : ''}`} />
               </button>
               {obsOpen && (
-                <textarea rows={2} placeholder="Ex.: Tocar a campainha" className="w-full mt-3 resize-none rounded-lg border border-neutral-100 p-3 font-brand text-[14px] text-neutral-900 placeholder:text-neutral-700 outline-none focus:border-neutral-300 transition-colors" />
+                <textarea rows={2} placeholder="Ex.: Tocar a campainha" className="w-full mt-3 resize-none rounded-lg border border-neutral-300 p-3 font-brand text-[14px] text-neutral-900 placeholder:text-neutral-700 outline-none focus:border-primary transition-colors" />
               )}
             </Box>
           </>
@@ -321,23 +369,29 @@ export function Checkout() {
       </div>
 
       {/* Rodapé fixo */}
-      <div ref={bottomRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30">
-        <div className="bg-white px-6 py-3 flex flex-col gap-1 border-t border-neutral-300">
+      <div ref={bottomRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 bg-white border-t border-neutral-100">
+        <div className="px-4 py-3 flex flex-col gap-1">
           <Totals
             subtotal={subtotal} where={where} deliveryFee={deliveryFee} conv={conv}
-            useCashback={useCashback} cashbackDiscount={cashbackDiscount} cashbackEarn={cashbackEarn}
+            discount={discount} discountLabel={discountLabel}
             total={done ? totalFinal : subtotal + deliveryFee} compact={!done}
           />
         </div>
-        {payment && (
-          <p className="bg-white text-center font-brand text-[12px] leading-snug text-neutral-700 px-6 pb-2">
-            Concordei com a <span className="text-primary font-medium">Política de Privacidade</span> da Anota AI.
-          </p>
+        {done && (
+          <>
+            <div className="flex items-center gap-3 px-4 py-3 border-t border-neutral-100">
+              <DollarSign size={18} className="text-primary shrink-0" />
+              <span className="font-brand text-[13px] text-neutral-900">Ganhe 5% de cashback na próxima compra</span>
+            </div>
+            <p className="text-center font-brand text-[12px] leading-snug text-neutral-700 px-6 py-3 border-t border-neutral-100">
+              Concordei com a <span className="text-primary font-medium">Política de Privacidade</span> da Anota AI.
+            </p>
+          </>
         )}
-        <div className="bg-white px-4 pb-4 pt-1">
+        <div className="px-4 pb-4 pt-2 border-t border-neutral-100">
           <button
             onClick={handleMainButton}
-            className={`w-full flex items-center justify-center p-4 rounded-lg font-brand font-extrabold text-[14px] transition-colors ${done ? 'bg-primary text-white active:scale-[0.99]' : 'bg-neutral-100 text-neutral-700'}`}
+            className={`w-full flex items-center justify-center p-4 rounded-lg font-brand font-extrabold text-[14px] transition-colors ${done ? 'bg-primary text-white active:scale-[0.99]' : 'bg-neutral-300 text-neutral-700'}`}
           >
             {buttonLabel}
           </button>
@@ -378,6 +432,15 @@ export function Checkout() {
         onPix={selectPixFromSheet}
       />
 
+      {multiOpen && (
+        <MultiPagamento
+          total={subtotal + deliveryFee}
+          initialParts={payment?.id === 'multi' ? payment.parts : []}
+          onBack={() => setMultiOpen(false)}
+          onFinish={selectMulti}
+        />
+      )}
+
       <BottomSheet isOpen={cartaoOpen} onClose={() => setCartaoOpen(false)} title="Selecione a bandeira do cartão">
         <button onClick={selectPixFromSheet} className="w-full flex items-center gap-3 px-4 py-3 bg-pix-light text-left">
           <img src="/icons/pix.svg" alt="" className="w-7 h-7 shrink-0" />
@@ -393,11 +456,27 @@ export function Checkout() {
         ))}
       </BottomSheet>
 
+      {creditoOpen && (
+        <CartaoCreditoFlow
+          phone={customer?.phone}
+          needsOtp={verifiedPhone !== (customer?.phone || '').replace(/\D/g, '')}
+          onCancel={() => setCreditoOpen(false)}
+          onPhoneVerified={() => setVerifiedPhone(customer?.phone)}
+          onCardSaved={onCardSaved}
+        />
+      )}
+      {processing && (
+        <div className="fixed inset-0 z-50 bg-white"><LoadingScreen text="Processando o pagamento..." /></div>
+      )}
+
       {toast && (
-        <div className="fixed left-1/2 -translate-x-1/2 z-50 w-[calc(100%-32px)] max-w-[408px] animate-toast-in" style={{ bottom: bottomH + 12 }}>
-          <div className="flex items-center gap-2 bg-success text-white rounded-xl px-4 py-3 shadow-lg">
-            <CheckCircle2 size={18} className="shrink-0" />
-            <span className="font-brand font-medium text-[13px] leading-snug">{toast}</span>
+        <div className="fixed left-1/2 -translate-x-1/2 z-50 w-full max-w-[440px] animate-toast-in" style={{ top: STICKY_H }}>
+          <div className="flex items-center gap-3 bg-success text-white px-4 py-3 shadow-lg">
+            <CheckCircle2 size={22} className="shrink-0" />
+            <span className="flex-1 font-brand font-semibold text-[14px] leading-snug">{toast}</span>
+            <button onClick={() => setToast(null)} aria-label="Fechar" className="shrink-0 active:scale-90 transition-transform">
+              <X size={18} />
+            </button>
           </div>
         </div>
       )}

@@ -19,7 +19,7 @@ export function BottomSheet({ isOpen, onClose, title, children, footer, maxHeigh
 
       {/* Sheet */}
       <div
-        className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-50 bg-white rounded-t-[24px] flex flex-col animate-slide-up"
+        className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-50 bg-white rounded-t-[24px] flex flex-col animate-sheet-up"
         style={{ maxHeight }}
       >
         {/* Handle */}

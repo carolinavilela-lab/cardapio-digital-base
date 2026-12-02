@@ -1,7 +1,7 @@
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Share2 } from 'lucide-react'
 import { TagDiscount, TagCashback } from '../ui/Tags'
 
-export function ProductScrollHeader({ product, show, onBack }) {
+export function ProductScrollHeader({ product, show, onBack, onShare }) {
   return (
     <div
       className={`fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-40 bg-white border-b border-neutral-100 transition-all duration-300 ${
@@ -19,6 +19,9 @@ export function ProductScrollHeader({ product, show, onBack }) {
           {product.discount && <TagDiscount value={product.discount} />}
           {product.cashback && <TagCashback value={product.cashback} />}
         </div>
+        <button onClick={onShare} aria-label="Compartilhar" className="shrink-0 text-neutral-900 active:scale-90 transition-transform">
+          <Share2 size={18} strokeWidth={2} />
+        </button>
       </div>
     </div>
   )

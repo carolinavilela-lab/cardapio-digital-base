@@ -36,8 +36,29 @@ export function OrderProvider({ children }) {
   const [orderTotal, setOrderTotal]       = useState(0)
   const [cashbackEarned, setCashbackEarned] = useState(0)
 
+  // Cartões de crédito cadastrados (iFood Pago) e se o telefone já passou pelo OTP
+  const [savedCards, setSavedCards] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('saved_cards')) || [] } catch { return [] }
+  })
+  const addSavedCard = (card) => {
+    setSavedCards((prev) => {
+      const next = [card, ...prev.filter((c) => c.id !== card.id)]
+      try { localStorage.setItem('saved_cards', JSON.stringify(next)) } catch { /* sem storage */ }
+      return next
+    })
+  }
+  // Telefone (só dígitos) que passou pelo OTP. Trocar o número na identificação exige OTP de novo.
+  const [verifiedPhone, setVerifiedPhoneState] = useState(() => {
+    try { return localStorage.getItem('verified_phone') || '' } catch { return '' }
+  })
+  const setVerifiedPhone = (phone) => {
+    const d = (phone || '').replace(/\D/g, '')
+    setVerifiedPhoneState(d)
+    try { localStorage.setItem('verified_phone', d) } catch { /* sem storage */ }
+  }
+
   useEffect(() => {
-    try { localStorage.setItem('user_orders', JSON.stringify(orders)) } catch {}
+    try { localStorage.setItem('user_orders', JSON.stringify(orders)) } catch { /* sem storage */ }
   }, [orders])
 
   // advance order statuses every 2s — only while there are active orders
@@ -128,6 +149,7 @@ export function OrderProvider({ children }) {
       newAddress, setNewAddress,
       orderTotal, setOrderTotal,
       cashbackEarned, setCashbackEarned,
+      savedCards, addSavedCard, verifiedPhone, setVerifiedPhone,
     }}>
       {children}
     </OrderContext.Provider>

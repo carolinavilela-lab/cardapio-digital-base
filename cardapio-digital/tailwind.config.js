@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
@@ -11,6 +12,7 @@ export default {
           DEFAULT: '#D1102D',
           dark: '#A50D22',
           light: '#F5D5DA',
+          onDark: '#FF5C70',
         },
         cashback: {
           DEFAULT: '#73419A',
@@ -27,6 +29,13 @@ export default {
           300: '#D7D8DD',
           100: '#EBEBEB',
           0: '#FFFFFF',
+        },
+        // Superfícies do modo escuro (não fazem parte da lib do Figma)
+        dark: {
+          bg: '#121212',
+          surface: '#1E1E1E',
+          line: '#2E2E2E',
+          muted: '#A6A6A6',
         },
         success: {
           DEFAULT: '#52A449',

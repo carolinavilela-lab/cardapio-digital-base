@@ -12,6 +12,7 @@ export const sections = [
   {
     id: 'hamburguers',
     title: 'Hamburguers',
+    tag: 'ATÉ 25% OFF',
     products: [
       { id: 'cheeseburguer', name: 'Cheeseburguer', description: 'Hambúrguer artesanal, queijo derretido', price: '32,00', oldPrice: '39,00', discount: '25', cashback: '5', image: '/img/cheeseburguer.png' },
       { id: 'burguer-salada', name: 'Burguer Salada', description: 'Hambúrguer suculento com alface, tomate e cebola', price: '25,00', cashback: '5', image: '/img/burguer-salada.png' },
@@ -25,12 +26,13 @@ export const sections = [
     products: [
       { id: 'kids-cheeseburguer', name: 'Kids Cheeseburguer', description: 'Mini cheeseburguer + Mini batata + Mini coca-cola + Brinquedo', price: '29,90', cashback: '5', image: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400&h=300&fit=crop' },
       { id: 'kids-salada', name: 'Kids Burguer Salada', description: 'Mini burguer salada + Mini batata + Mini coca-cola + Brinquedo', price: '27,90', cashback: '5', image: 'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=400&h=300&fit=crop' },
-      { id: 'kids-bacon', name: 'Kids Burguer Bacon', description: 'Mini burguer bacon + Mini batata + Mini coca-cola + Brinquedo', price: '31,90', cashback: '5', image: 'https://images.unsplash.com/photo-1586816001966-79b736744398?w=400&h=300&fit=crop' },
+      { id: 'kids-bacon', name: 'Kids Burguer Bacon', description: 'Mini burguer bacon + Mini batata + Mini coca-cola + Brinquedo', price: '31,90', cashback: '5', soldOut: true, image: 'https://images.unsplash.com/photo-1586816001966-79b736744398?w=400&h=300&fit=crop' },
     ],
   },
   {
     id: 'hotdog',
     title: 'Hot Dog',
+    tag: 'MAIS PEDIDOS',
     products: [
       { id: 'hotdog-tradicional', name: 'Hot Dog Tradicional', description: 'Salsicha artesanal, purê de batata, milho, ervilha e batata palha', price: '18,90', cashback: '5', image: 'https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?w=400&h=300&fit=crop' },
       { id: 'hotdog-cheddar-bacon', name: 'Hot Dog Cheddar & Bacon', description: 'Salsicha artesanal com cheddar cremoso, bacon crocante e cebola crispy', price: '24,90', cashback: '5', image: 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=400&h=300&fit=crop', popular: true },
@@ -60,6 +62,7 @@ export const sections = [
     products: [
       { id: 'coca-cola', name: 'Coca-Cola 350ml', price: '5,00', cashback: '5', image: '/img/coca.png' },
       { id: 'fanta', name: 'Fanta 350ml', price: '7,00', cashback: '5', image: '/img/fanta.png' },
+      { id: 'agua', name: 'Água mineral 500ml', description: 'Sem gás, servida gelada', price: '4,00', cashback: '5' },
       { id: 'sprite', name: 'Sprite 350ml', price: '6,30', oldPrice: '7,00', discount: '25', cashback: '5', image: '/img/sprite.png' },
     ],
   },

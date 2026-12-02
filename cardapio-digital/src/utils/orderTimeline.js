@@ -2,7 +2,7 @@ const PAYMENT_MS    = 30 * 1000
 const PRODUCTION_MS = 10 * 1000
 const DELIVERY_MS   = 10 * 1000
 
-export const ONLINE_METHODS = ['pix', 'nupay', 'gpay', 'applepay', 'ifood']
+export const ONLINE_METHODS = ['pix', 'nupay', 'gpay', 'applepay', 'ifood', 'credito']
 
 export function buildMilestones(createdAt, isOnline) {
   const productionAt = createdAt + (isOnline ? PAYMENT_MS : 0)

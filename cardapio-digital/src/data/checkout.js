@@ -19,16 +19,18 @@ export const savedAddresses = [
 ]
 
 export const onlinePayments = [
-  { id: 'pix',      name: 'Pix',              desc: 'Pague agora', icon: '/icons/pix.svg',            fast: true,  online: true },
-  { id: 'nupay',    name: 'NuPay',            desc: 'Pague agora', icon: '/icons/nubank.svg',          online: true },
-  { id: 'gpay',     name: 'Google Pay',       desc: 'Pague agora', icon: '/icons/gpay.svg',            online: true },
-  { id: 'applepay', name: 'Apple Pay',        desc: 'Pague agora', icon: '/icons/applepay.svg',        online: true },
-  { id: 'ifood',    name: 'Pagar com iFood',  desc: 'Pague com a sua conta no aplicativo', icon: '/icons/pagarcomifood.svg', online: true },
+  { id: 'pix',      name: 'Pix',               desc: 'Pague com Pix',                 icon: '/icons/pix.svg',           fast: true, online: true },
+  { id: 'nupay',    name: 'NuPay',             desc: 'Pague com app Nubank',          icon: '/icons/nubank.svg',        online: true },
+  { id: 'applepay', name: 'Apple Pay',         desc: 'Pague com Apple Pay',           icon: '/icons/applepay.svg',      online: true },
+  { id: 'credito',  name: 'Cartão de crédito', desc: 'Aceitamos as principais bandeiras', iconKind: 'card',          online: true },
+  { id: 'gpay',     name: 'Google Pay',        desc: 'Pague com GPay',                icon: '/icons/gpay.svg',          online: true },
+  { id: 'ifood',    name: 'Pagar com iFood',   desc: 'Pague com app iFood',           icon: '/icons/pagarcomifood.svg', online: true },
 ]
 
 export const onDeliveryPayments = [
   { id: 'dinheiro', name: 'Dinheiro', online: false },
   { id: 'cartao',   name: 'Cartão',   online: false },
+  { id: 'multi',    name: 'Usar mais de um pagamento', desc: 'Combinar formas de pagamento', online: false },
 ]
 
 export const cardBrands = ['Mastercard', 'Visa', 'Elo', 'American Express', 'Discover', 'Banrisul', 'Hipercard', 'Green card']
