@@ -150,7 +150,11 @@ export function Checkout() {
   const selectCartao = (brand) => { setCartaoOpen(false); selectPayment({ id: 'cartao', name: 'Cartão', subtitle: brand, online: false }) }
   // Cartão de crédito novo: abre a jornada (OTP na 1ª vez → cadastro iFood Pago)
   const onCardSaved = (card) => { addSavedCard(card); setCreditoOpen(false); window.scrollTo({ top: 0 }); selectPayment(card) }
-  const onlineList = onlinePayments.flatMap((opt) => (opt.id === 'credito' ? [opt, ...savedCards] : [opt]))
+  // Cartões ficam vinculados ao telefone que passou pelo OTP: trocar o número esconde os cartões
+  const phoneDigits = (customer?.phone || '').replace(/\D/g, '')
+  const myCards = savedCards.filter((c) => c.phone === phoneDigits)
+  const ADD_CARD = { id: 'credito', name: 'Adicionar cartão de crédito', desc: 'Aceitamos as principais bandeiras', iconKind: 'cardAdd', chevron: true, online: true }
+  const onlineList = onlinePayments.flatMap((opt) => (opt.id !== 'credito' ? [opt] : myCards.length ? [...myCards, ADD_CARD] : [opt]))
   const onChooseOnline = (opt) => {
     if (opt.id === 'credito') {
       trackEvent(EVENTS.PAYMENT_METHOD_OPTION, { payment_method: 'credito', payment_name: opt.name, online: true })

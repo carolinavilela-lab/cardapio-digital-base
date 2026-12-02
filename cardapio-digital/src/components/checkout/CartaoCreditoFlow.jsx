@@ -279,8 +279,9 @@ export function CartaoCreditoFlow({ phone, needsOtp, onCancel, onPhoneVerified, 
       const t = setTimeout(() => {
         // "Digitou o número do cartão corretamente?" — validado na integração
                 onCardSaved({
-          id: `card-${draft.num.slice(-4)}`,
-          name: cardBrand(draft.num),
+          id: `card-${onlyDigits(phone)}-${draft.num.slice(-4)}`,
+          phone: onlyDigits(phone),
+          name: cardBrand(draft.num) === 'Cartão de crédito' ? 'Cartão de crédito' : `${cardBrand(draft.num)} crédito`,
           desc: `**** ${draft.num.slice(-4)}`,
           holder: draft.name,
           iconKind: 'card',

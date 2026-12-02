@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Home, Store, UtensilsCrossed, Zap, HelpCircle, ShoppingBag, Shield } from 'lucide-react'
+import { Home, Store, UtensilsCrossed, Zap, HelpCircle, ShoppingBag, Shield, ChevronRight } from 'lucide-react'
 import { onlinePayments, formatBRL } from '../../data/menu'
 import { BottomSheet } from '../molecules/BottomSheet'
 
@@ -123,7 +123,21 @@ function CardIcon() {
   )
 }
 
+// Cartão cinza com "+" vermelho (adicionar novo cartão)
+function CardAddIcon() {
+  return (
+    <svg width="30" height="24" viewBox="0 0 30 24" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="25" height="17" rx="3" fill="#7A7A7A" />
+      <rect x="0.5" y="3.5" width="25" height="3" fill="#2A2A2A" />
+      <rect x="3" y="10" width="9" height="2.2" rx="1" fill="#FFFFFF" opacity="0.85" />
+      <circle cx="23" cy="17" r="6.2" fill="#D1102D" stroke="#FFFFFF" strokeWidth="1.4" />
+      <path d="M23 14v6M20 17h6" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function PaymentIcon({ opt }) {
+  if (opt.iconKind === 'cardAdd') return <span className="w-8 h-8 flex items-center justify-center shrink-0"><CardAddIcon /></span>
   if (opt.iconKind === 'card') return <span className="w-8 h-8 flex items-center justify-center shrink-0"><CardIcon /></span>
   if (!opt.icon) return null
   return <img src={opt.icon} alt="" className="w-8 h-8 rounded object-contain shrink-0" />
@@ -146,7 +160,7 @@ export function PaymentRow({ opt, onSelect, tall }) {
         {opt.desc && <p className="font-brand text-[12px] leading-tight text-neutral-700 mt-1.5">{opt.desc}</p>}
         {opt.fast && <FastTag />}
       </div>
-      <Radio selected={false} />
+      {opt.chevron ? <ChevronRight size={22} className="text-neutral-900 shrink-0" /> : <Radio selected={false} />}
     </button>
   )
 }
