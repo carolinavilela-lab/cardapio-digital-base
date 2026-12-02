@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
-import { productDetails, productDetail, productVideos } from '../data/menu'
+import { productDetails, productDetail, productVideos, sections } from '../data/menu'
 import { trackEvent, EVENTS } from '../lib/amplitude'
 import { ProductHero } from '../components/product/ProductHero'
 import { ProductScrollHeader } from '../components/product/ProductScrollHeader'
@@ -13,12 +13,19 @@ import { ConfirmAddSheet } from '../components/product/ConfirmAddSheet'
 import { useCart } from '../context/CartContext'
 import { parseBRL, formatBRL } from '../utils/currency'
 
+// Produto sem ficha detalhada: monta a página a partir do item do cardápio (sem opcionais)
+function detailFromMenu(id) {
+  const item = sections.flatMap((s) => s.products).find((p) => p.id === id)
+  if (!item) return null
+  return { ...item, description: item.description || item.name, optionGroups: [] }
+}
+
 export function Produto() {
   const navigate = useNavigate()
   const location = useLocation()
   const { id } = useParams()
   const { addItem } = useCart()
-  const product = productDetails[id] || productDetail
+  const product = productDetails[id] || detailFromMenu(id) || productDetail
 
   const [selected, setSelected] = useState({})
   const [observation, setObservation] = useState('')

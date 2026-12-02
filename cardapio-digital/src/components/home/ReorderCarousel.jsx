@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
-import { Check } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { sections } from '../../data/menu'
 import { reorders } from '../../data/reorders'
 import { useCart } from '../../context/CartContext'
@@ -69,19 +68,18 @@ function QtyBadge({ qty }) {
 }
 
 function ReorderCard({ order }) {
-  const { addItem } = useCart()
-  const [added, setAdded] = useState(false)
-  const timer = useRef(null)
+  const navigate = useNavigate()
+  const { addItem, clear } = useCart()
   const items = resolveItems(order)
-
-  useEffect(() => () => clearTimeout(timer.current), [])
 
   if (!items.length) return null
 
   const listed = items.slice(0, MAX_LISTED)
   const rest = items.length - listed.length
 
-  const handleAdd = () => {
+  // Peça de novo: o carrinho passa a ter exatamente os itens desse pedido
+  const handleReorder = () => {
+    clear()
     items.forEach(({ product, qty }) => {
       addItem({
         productId: product.id,
@@ -97,13 +95,18 @@ function ReorderCard({ order }) {
       order_id: order.id,
       quantity: items.reduce((sum, it) => sum + it.qty, 0),
     })
-    setAdded(true)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setAdded(false), 2000)
+    navigate('/carrinho')
   }
 
   return (
-    <div className="shrink-0 w-[260px] flex gap-2 snap-start">
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={handleReorder}
+      onKeyDown={(e) => { if (e.key === 'Enter') handleReorder() }}
+      aria-label={`Pedir de novo: ${items.map((it) => it.product.name).join(', ')}`}
+      className="shrink-0 w-[260px] flex gap-2 snap-start cursor-pointer text-left active:opacity-80 transition-opacity"
+    >
       <Collage items={items} />
 
       <div className="flex-1 min-w-0 h-[108px] flex flex-col">
@@ -123,13 +126,9 @@ function ReorderCard({ order }) {
           )}
         </ul>
 
-        <button
-          onClick={handleAdd}
-          className="mt-auto self-start inline-flex items-center gap-1 font-brand font-semibold text-[12px] leading-none text-primary dark:text-primary-onDark active:opacity-70 transition-opacity"
-        >
-          {added && <Check size={12} strokeWidth={3} />}
-          {added ? 'Adicionado ao carrinho' : 'Adicionar ao carrinho'}
-        </button>
+        <span className="mt-auto self-start font-brand font-semibold text-[12px] leading-none text-primary dark:text-primary-onDark">
+          Adicionar ao carrinho
+        </span>
       </div>
     </div>
   )

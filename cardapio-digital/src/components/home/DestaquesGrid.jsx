@@ -1,46 +1,21 @@
-import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Check } from 'lucide-react'
-import { sections, productDetails } from '../../data/menu'
+import { Plus } from 'lucide-react'
+import { sections } from '../../data/menu'
 import { destaqueIds } from '../../data/destaques'
-import { useCart } from '../../context/CartContext'
-import { parseBRL } from '../../utils/currency'
 import { trackEvent, EVENTS } from '../../lib/amplitude'
 import { TagDiscount } from '../ui/Tags'
 
 const productsById = Object.fromEntries(sections.flatMap((s) => s.products).map((p) => [p.id, p]))
 
-// Produto com opcionais obrigatórios precisa passar pela página de produto
-const needsOptions = (id) => Boolean(productDetails[id]?.optionGroups?.some((g) => g.required))
 
 function DestaqueCard({ product }) {
   const navigate = useNavigate()
-  const { addItem } = useCart()
-  const [added, setAdded] = useState(false)
-  const timer = useRef(null)
 
-  useEffect(() => () => clearTimeout(timer.current), [])
-
-  const open = () => navigate(`/produto/${product.id}`)
-
-  const handlePlus = (e) => {
-    e.stopPropagation()
-    if (needsOptions(product.id)) {
-      navigate(`/produto/${product.id}`, { state: { scrollToOptions: true } })
-      return
-    }
-    addItem({
-      productId: product.id,
-      name: product.name,
-      image: product.image,
-      unitPrice: parseBRL(product.price),
-      oldUnitPrice: product.oldPrice ? parseBRL(product.oldPrice) : undefined,
-      qty: 1,
-    })
-    trackEvent(EVENTS.ADD_PRODUCT_TO_CART, { source: 'destaques', product_id: product.id, product_name: product.name, quantity: 1 })
-    setAdded(true)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setAdded(false), 1500)
+  // Card inteiro e botão "+" levam para a página do produto
+  const open = (e) => {
+    e?.stopPropagation()
+    trackEvent(EVENTS.PRODUCT_SELECTION, { source: 'destaques', product_id: product.id, product_name: product.name })
+    navigate(`/produto/${product.id}`)
   }
 
   return (
@@ -54,11 +29,11 @@ function DestaqueCard({ product }) {
       <div className="relative w-[108px] h-[108px] rounded-lg overflow-hidden bg-primary">
         {product.image && <img src={product.image} alt={product.name} className="w-full h-full object-cover" loading="lazy" />}
         <button
-          onClick={handlePlus}
-          aria-label={needsOptions(product.id) ? `Escolher opções de ${product.name}` : `Adicionar ${product.name}`}
+          onClick={open}
+          aria-label={`Ver ${product.name}`}
           className="absolute right-1 bottom-1 w-6 h-6 rounded-md bg-primary border border-white flex items-center justify-center text-white active:scale-90 transition-transform"
         >
-          {added ? <Check size={14} strokeWidth={3} /> : <Plus size={16} strokeWidth={3} />}
+          <Plus size={16} strokeWidth={3} />
         </button>
       </div>
 
