@@ -2,20 +2,19 @@ import { Fragment, useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ChevronLeft, ChevronDown, ChevronUp,
-  User, DollarSign, CheckCircle2, Clock, Info, X,
+  User, DollarSign, CheckCircle2, Clock, X,
 } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useOrder } from '../context/OrderContext'
 import {
   deliveryOptions, savedAddresses, onlinePayments, onDeliveryPayments, cardBrands,
-  CASHBACK_BALANCE,
 } from '../data/checkout'
 import { formatBRL } from '../data/menu'
 import { MultiPagamento } from '../components/checkout/MultiPagamento'
 import { partTitle, partDetail } from '../components/checkout/multiPayment'
 import { useCheckoutTotals } from '../hooks/useCheckoutTotals'
 import { trackEvent, EVENTS } from '../lib/amplitude'
-import { CouponCarousel } from '../components/cart/CouponCarousel'
+import { CheckoutDiscounts } from '../components/checkout/CheckoutDiscounts'
 import { BottomSheet } from '../components/molecules/BottomSheet'
 import {
   ICONS, PIX_OPT,
@@ -57,7 +56,8 @@ export function Checkout() {
   const [where, setWhere] = useState(addressOption || null)
   const [payment, setPayment] = useState(null)
   const [payDeliveryOpen, setPayDeliveryOpen] = useState(false)
-  const [useCashback, setUseCashback] = useState(true)
+  // Desconto do pedido: 'cashback' | id do cupom | null (só um por pedido)
+  const [discountId, setDiscountId] = useState(null)
   const [obsOpen, setObsOpen] = useState(false)
   const [toast, setToast] = useState(null)
   const [shakeBox, setShakeBox] = useState(null)
@@ -74,8 +74,8 @@ export function Checkout() {
   const [bottomH, setBottomH] = useState(180)
 
   const done = where && payment
-  const { deliveryFee, conv, cashbackEarn, cashbackDiscount, totalFinal } = useCheckoutTotals({
-    subtotal, where, payment, useCashback,
+  const { deliveryFee, conv, cashbackEarn, discount, discountLabel, totalFinal } = useCheckoutTotals({
+    subtotal, where, payment, discountId,
   })
 
   useEffect(() => {
@@ -86,7 +86,7 @@ export function Checkout() {
 
   useLayoutEffect(() => {
     if (bottomRef.current) setBottomH(bottomRef.current.offsetHeight)
-  }, [where, payment, useCashback])
+  }, [where, payment, discountId])
 
   const scrollToBox = (ref) => {
     if (!ref.current) return
@@ -121,14 +121,12 @@ export function Checkout() {
     setPayment(opt)
     trackEvent(EVENTS.PAYMENT_METHOD_OPTION, { payment_method: opt.id, payment_name: opt.name, online: opt.online })
     setPayDeliveryOpen(false)
-    // Online: cashback já vem aplicado (cupom). Na entrega: o cliente liga no toggle "Usar cashback".
-    setUseCashback(!!opt.online)
     const toastByMethod = { dinheiro: 'Dinheiro selecionado', cartao: 'Cartão selecionado' }
     setToast(toastByMethod[opt.id] || 'Forma de pagamento selecionada')
     setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 90)
   }
 
-  const onChooseOnDelivery = (method) => { setUseCashback(false); setPendingMethod(method); setMotivosOpen(true) }
+  const onChooseOnDelivery = (method) => { setPendingMethod(method); setMotivosOpen(true) }
   const motivosPagarAgora = () => { setMotivosOpen(false); setPayDeliveryOpen(false); setTimeout(() => scrollToBox(pagRef), 90) }
   const motivosOk = () => {
     setMotivosOpen(false)
@@ -145,15 +143,10 @@ export function Checkout() {
   const selectCartao = (brand) => { setCartaoOpen(false); selectPayment({ id: 'cartao', name: 'Cartão', subtitle: brand, online: false }) }
   const selectPixFromSheet = () => { setDinheiroOpen(false); setCartaoOpen(false); selectPayment(PIX_OPT) }
 
-  // Cupons: o card "Aplicar cashback" liga/desliga o desconto de cashback no total
-  const [couponId, setCouponId] = useState(null)
-  const isCouponApplied = (id) => (id === 'cashback' ? useCashback : couponId === id)
-  const toggleCoupon = (id) => {
-    if (id === 'cashback') {
-      setUseCashback((v) => { setToast(!v ? 'Cashback aplicado' : 'Cashback removido'); return !v })
-      return
-    }
-    setCouponId((cur) => (cur === id ? null : id))
+  // Descontos: aplicar cashback ou um cupom troca a lista pelo card "aplicado"
+  const applyDiscount = (id) => {
+    setDiscountId(id)
+    setToast(id === 'cashback' ? 'Cashback aplicado' : 'Cupom aplicado')
   }
 
   const handleMainButton = () => {
@@ -162,7 +155,8 @@ export function Checkout() {
         payment_method: payment.id,
         delivery_type: where?.kind || where?.id,
         total: totalFinal,
-        used_cashback: useCashback && cashbackDiscount > 0,
+        used_cashback: discountId === 'cashback' && discount > 0,
+        coupon_id: discountId && discountId !== 'cashback' ? discountId : undefined,
       })
       setOrderTotal(totalFinal)
       setCashbackEarned(cashbackEarn)
@@ -331,29 +325,7 @@ export function Checkout() {
         {/* Extras quando tudo escolhido */}
         {done && (
           <>
-            {payment.online && <CouponCarousel isApplied={isCouponApplied} onToggle={toggleCoupon} />}
-            {(payment.id === 'dinheiro' || payment.id === 'cartao') && (
-              <Box className="flex items-center gap-3 px-4 py-4">
-                <span className="w-10 h-10 rounded-full bg-cashback-light flex items-center justify-center shrink-0">
-                  <DollarSign size={18} className="text-neutral-900" />
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="flex items-center gap-1 font-brand font-semibold text-[13px] text-neutral-900">
-                    Usar cashback <Info size={13} className="text-neutral-700" />
-                  </p>
-                  <p className="font-brand text-[12px] text-neutral-900 mt-0.5">Você tem R$ {formatBRL(CASHBACK_BALANCE)} de saldo</p>
-                </div>
-                <button
-                  role="switch"
-                  aria-checked={useCashback}
-                  aria-label="Usar cashback"
-                  onClick={() => toggleCoupon('cashback')}
-                  className={`relative w-10 h-6 rounded-full transition-colors shrink-0 ${useCashback ? 'bg-success' : 'bg-neutral-300'}`}
-                >
-                  <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-all ${useCashback ? 'left-5' : 'left-1'}`} />
-                </button>
-              </Box>
-            )}
+            <CheckoutDiscounts appliedId={discountId} onApply={applyDiscount} onRemove={() => setDiscountId(null)} />
 
             <Box className="px-4 py-4">
               <button onClick={() => setObsOpen((o) => !o)} className="w-full flex items-center justify-between py-1">
@@ -373,7 +345,7 @@ export function Checkout() {
         <div className="px-4 py-3 flex flex-col gap-1">
           <Totals
             subtotal={subtotal} where={where} deliveryFee={deliveryFee} conv={conv}
-            useCashback={useCashback} cashbackDiscount={cashbackDiscount}
+            discount={discount} discountLabel={discountLabel}
             total={done ? totalFinal : subtotal + deliveryFee} compact={!done}
           />
         </div>

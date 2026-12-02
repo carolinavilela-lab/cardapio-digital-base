@@ -33,16 +33,27 @@ const VARIANTS = {
   cashback:   { bg: '#EBEBEB', fg: '#2A2A2A', icon: <CashbackIcon /> },
 }
 
-function Subtitle({ children }) {
+// Ícone "i": vira botão quando há onInfo (ex.: checkout abre as regras)
+function InfoIcon({ size, onInfo, className = '' }) {
+  const icon = <Info size={size} strokeWidth={2} className={`shrink-0 ${className}`} />
+  if (!onInfo) return icon
+  return (
+    <button type="button" onClick={onInfo} aria-label="Ver regras" className="inline-flex p-0.5 -m-0.5">
+      {icon}
+    </button>
+  )
+}
+
+function Subtitle({ children, onInfo }) {
   return (
     <p className="flex items-center gap-1 font-brand text-[12px] leading-none text-neutral-700 whitespace-nowrap">
       {children}
-      <Info size={10} strokeWidth={2} className="shrink-0" />
+      <InfoIcon size={10} onInfo={onInfo} />
     </p>
   )
 }
 
-export function CouponCard({ coupon, applied, onToggle }) {
+export function CouponCard({ coupon, applied, onToggle, onInfo }) {
   const v = VARIANTS[coupon.variant] || VARIANTS.generic
 
   let body
@@ -50,10 +61,10 @@ export function CouponCard({ coupon, applied, onToggle }) {
     body = (
       <>
         <p className="flex items-center gap-1 font-brand font-bold text-[14px] leading-none text-neutral-900 whitespace-nowrap">
-          Aplicar cashback <Info size={11} strokeWidth={2} className="text-neutral-700" />
+          Aplicar cashback <InfoIcon size={11} onInfo={onInfo} className="text-neutral-700" />
         </p>
         <p className="mt-1.5 font-brand text-[12px] leading-none text-neutral-700 whitespace-nowrap">
-          Desconto de <b className="font-bold text-neutral-900">R$ {coupon.value}</b> no pedido
+          Desconto de <b className="font-bold text-neutral-900">R$ {coupon.value}</b>
         </p>
       </>
     )
@@ -62,7 +73,7 @@ export function CouponCard({ coupon, applied, onToggle }) {
       <>
         <p className="font-brand text-[12px] leading-none text-neutral-900">Você tem um</p>
         <p className="mt-1 font-brand font-bold text-[16px] leading-none text-neutral-900">Cupom ?</p>
-        <div className="mt-1"><Subtitle>Digite o código</Subtitle></div>
+        <div className="mt-1"><Subtitle onInfo={onInfo}>Digite o código</Subtitle></div>
       </>
     )
   } else {
@@ -70,7 +81,7 @@ export function CouponCard({ coupon, applied, onToggle }) {
       <>
         <p className="font-brand text-[12px] leading-none text-neutral-900">Cupom de</p>
         <p className="mt-1 font-brand font-bold text-[16px] leading-none text-neutral-900">R$ {coupon.value}</p>
-        <div className="mt-1"><Subtitle>{coupon.label}</Subtitle></div>
+        <div className="mt-1"><Subtitle onInfo={onInfo}>{coupon.label}</Subtitle></div>
       </>
     )
   }

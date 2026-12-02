@@ -43,7 +43,7 @@ function CouponValidated({ onInfo, onRemove }) {
   )
 }
 
-function CouponDetailsModal({ coupon, onClose }) {
+export function CouponDetailsModal({ coupon, onClose }) {
   const { text, rules } = couponDetails(coupon)
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-labelledby="cupom-detalhes-titulo">

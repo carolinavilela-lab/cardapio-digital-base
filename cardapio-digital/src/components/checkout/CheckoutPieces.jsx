@@ -151,7 +151,7 @@ export function PaymentRow({ opt, onSelect, tall }) {
   )
 }
 
-export function Totals({ subtotal, where, deliveryFee, conv, useCashback, cashbackDiscount, total, compact }) {
+export function Totals({ subtotal, where, deliveryFee, conv, discount, discountLabel, total, compact }) {
   return (
     <>
       <Row label="Subtotal" value={`R$ ${formatBRL(subtotal)}`} />
@@ -168,8 +168,8 @@ export function Totals({ subtotal, where, deliveryFee, conv, useCashback, cashba
           value={`R$ ${formatBRL(conv)}`}
         />
       )}
-      {!compact && useCashback && cashbackDiscount > 0 && (
-        <Row label="Desconto cashback" value={`- R$ ${formatBRL(cashbackDiscount)}`} valueClass="text-success font-semibold" />
+      {!compact && discount > 0 && (
+        <Row label={discountLabel} value={`- R$ ${formatBRL(discount)}`} valueClass="text-success font-semibold" />
       )}
       <div className="flex items-center justify-between pt-0.5">
         <span className="font-brand font-bold text-[16px] text-neutral-900">Total</span>
