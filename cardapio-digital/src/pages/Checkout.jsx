@@ -11,6 +11,8 @@ import {
 } from '../data/checkout'
 import { formatBRL } from '../data/menu'
 import { MultiPagamento } from '../components/checkout/MultiPagamento'
+import { CartaoCreditoFlow } from '../components/checkout/CartaoCreditoFlow'
+import { LoadingScreen } from '../components/checkout/LoadingScreen'
 import { partTitle, partDetail } from '../components/checkout/multiPayment'
 import { useCheckoutTotals } from '../hooks/useCheckoutTotals'
 import { trackEvent, EVENTS } from '../lib/amplitude'
@@ -37,7 +39,10 @@ const formatPhone = (d = '') => {
 export function Checkout() {
   const navigate = useNavigate()
   const { total: subtotal, items: cartItems } = useCart()
-  const { customer, newAddress, setNewAddress, setOrderTotal, setCashbackEarned, setDelivery, placeOrder } = useOrder()
+  const {
+    customer, newAddress, setNewAddress, setOrderTotal, setCashbackEarned, setDelivery, placeOrder,
+    savedCards, addSavedCard, phoneVerified, setPhoneVerified,
+  } = useOrder()
 
   const [removedIds, setRemovedIds] = useState([])
   const [confirmDelete, setConfirmDelete] = useState(null)
@@ -66,6 +71,8 @@ export function Checkout() {
   const [dinheiroOpen, setDinheiroOpen] = useState(false)
   const [cartaoOpen, setCartaoOpen] = useState(false)
   const [multiOpen, setMultiOpen] = useState(false)
+  const [creditoOpen, setCreditoOpen] = useState(false)
+  const [processing, setProcessing] = useState(false)
 
   const ondeRef = useRef(null)
   const pagRef = useRef(null)
@@ -122,7 +129,7 @@ export function Checkout() {
     trackEvent(EVENTS.PAYMENT_METHOD_OPTION, { payment_method: opt.id, payment_name: opt.name, online: opt.online })
     setPayDeliveryOpen(false)
     const toastByMethod = { dinheiro: 'Dinheiro selecionado', cartao: 'Cartão selecionado' }
-    setToast(toastByMethod[opt.id] || 'Forma de pagamento selecionada')
+    setToast(opt.savedCard ? 'Cartão de crédito selecionado' : toastByMethod[opt.id] || 'Forma de pagamento selecionada')
     setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 90)
   }
 
@@ -141,6 +148,18 @@ export function Checkout() {
   }
   const selectDinheiro = (trocoTxt) => { setDinheiroOpen(false); selectPayment({ id: 'dinheiro', name: 'Dinheiro', subtitle: trocoTxt, online: false }) }
   const selectCartao = (brand) => { setCartaoOpen(false); selectPayment({ id: 'cartao', name: 'Cartão', subtitle: brand, online: false }) }
+  // Cartão de crédito novo: abre a jornada (OTP na 1ª vez → cadastro iFood Pago)
+  const onCardSaved = (card) => { addSavedCard(card); setCreditoOpen(false); window.scrollTo({ top: 0 }); selectPayment(card) }
+  const onlineList = onlinePayments.flatMap((opt) => (opt.id === 'credito' ? [opt, ...savedCards] : [opt]))
+  const onChooseOnline = (opt) => {
+    if (opt.id === 'credito') {
+      trackEvent(EVENTS.PAYMENT_METHOD_OPTION, { payment_method: 'credito', payment_name: opt.name, online: true })
+      setToast(null)
+      setCreditoOpen(true)
+      return
+    }
+    selectPayment(opt)
+  }
   const selectPixFromSheet = () => { setDinheiroOpen(false); setCartaoOpen(false); selectPayment(PIX_OPT) }
 
   // Descontos: aplicar cashback ou um cupom troca a lista pelo card "aplicado"
@@ -163,8 +182,8 @@ export function Checkout() {
       const addr = where ? `${where.title}${where.subtitle ? ' — ' + where.subtitle : ''}` : ''
       setDelivery({ type: 'delivery', address: addr })
       placeOrder({
-        paymentMethod: payment.id,
-        paymentSubtitle: payment.subtitle || '',
+        paymentMethod: payment.savedCard ? 'credito' : payment.id,
+        paymentSubtitle: payment.savedCard ? `${payment.name} ${payment.desc}` : payment.subtitle || '',
         deliveryKind: where?.kind || 'address',
         address: addr,
         items: cartItems,
@@ -174,6 +193,11 @@ export function Checkout() {
         total: totalFinal,
       })
       const routes = { pix: '/pagamento/pix', nupay: '/pagamento/nupay', gpay: '/pagamento/gpay', applepay: '/pagamento/applepay' }
+      if (payment.savedCard) {
+        setProcessing(true)
+        setTimeout(() => navigate('/pedido-realizado'), 1800)
+        return
+      }
       navigate(routes[payment.id] || '/pedido-realizado')
       return
     }
@@ -187,7 +211,7 @@ export function Checkout() {
     setToast(!where ? 'Escolha onde quer receber para continuar' : 'Escolha como deseja pagar para continuar')
   }
 
-  const buttonLabel = !where ? 'Escolha onde receber' : !payment ? 'Escolha como pagar' : payment.online ? 'Ir para pagamento' : 'Fazer pedido'
+  const buttonLabel = !where ? 'Escolha onde receber' : !payment ? 'Escolha como pagar' : payment.savedCard ? 'Concluir pagamento' : payment.online ? 'Ir para pagamento' : 'Fazer pedido'
 
   const WhereIcon = where ? (ICONS[where.icon] || ICONS.home) : null
 
@@ -268,10 +292,10 @@ export function Checkout() {
         {where && !payment && (
           <ActiveBox title="Escolha como pagar" boxRef={pagRef} shake={shakeBox === 'pagamento'}>
             <PagueAgoraBand />
-            {onlinePayments.map((opt, i) => (
+            {onlineList.map((opt, i) => (
               <Fragment key={opt.id}>
                 {i > 0 && <Divider />}
-                <PaymentRow opt={opt} tall onSelect={() => selectPayment(opt)} />
+                <PaymentRow opt={opt} tall onSelect={() => onChooseOnline(opt)} />
               </Fragment>
             ))}
             <button
@@ -427,6 +451,19 @@ export function Checkout() {
           </button>
         ))}
       </BottomSheet>
+
+      {creditoOpen && (
+        <CartaoCreditoFlow
+          phone={customer?.phone}
+          needsOtp={!phoneVerified}
+          onCancel={() => setCreditoOpen(false)}
+          onPhoneVerified={() => setPhoneVerified(true)}
+          onCardSaved={onCardSaved}
+        />
+      )}
+      {processing && (
+        <div className="fixed inset-0 z-50 bg-white"><LoadingScreen text="Processando o pagamento..." /></div>
+      )}
 
       {toast && (
         <div className="fixed left-1/2 -translate-x-1/2 z-50 w-full max-w-[440px] animate-toast-in" style={{ top: STICKY_H }}>

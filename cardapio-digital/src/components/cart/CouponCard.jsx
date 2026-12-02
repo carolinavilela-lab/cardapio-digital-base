@@ -30,7 +30,7 @@ const VARIANTS = {
   pix:        { bg: '#D6F2EF', fg: '#37B4AA', icon: <img src="/icons/pix.svg" alt="" className="w-6 h-6" /> },
   card:       { bg: '#CFE7FA', fg: '#2A2A2A', icon: <CreditCard size={20} strokeWidth={1.6} /> },
   wallet:     { bg: '#FDDDB7', fg: '#2A2A2A', icon: <Wallet size={20} strokeWidth={1.6} /> },
-  cashback:   { bg: '#EBEBEB', fg: '#2A2A2A', icon: <CashbackIcon /> },
+  cashback:   { bg: '#EAE3F0', fg: '#2A2A2A', icon: <CashbackIcon /> },
 }
 
 // Ícone "i": vira botão quando há onInfo (ex.: checkout abre as regras)
