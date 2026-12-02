@@ -83,6 +83,16 @@ html, body {
   animation: slide-up 0.32s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+/* Elementos fixos centralizados com left-1/2 -translate-x-1/2: sobem sem perder o centro */
+@keyframes sheet-up {
+  from { transform: translate(-50%, 100%); }
+  to   { transform: translate(-50%, 0); }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 .animate-fade-in {
   animation: fade-in 0.2s ease-out;
 }

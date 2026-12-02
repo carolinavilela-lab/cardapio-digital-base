@@ -18,7 +18,7 @@ export function PagamentoApplePay() {
   return (
     <div className="max-w-[440px] mx-auto min-h-screen relative bg-neutral-700">
       {/* Bottom sheet Apple Pay */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white rounded-t-[16px] animate-slide-up px-4 pt-4 pb-8">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white rounded-t-[16px] animate-sheet-up px-4 pt-4 pb-8">
         {/* Topo */}
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1 font-brand font-semibold text-[18px] text-neutral-900">

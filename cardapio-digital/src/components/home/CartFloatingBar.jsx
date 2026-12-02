@@ -17,7 +17,7 @@ export function CartFloatingBar() {
 
   return (
     <div
-      className="fixed left-1/2 -translate-x-1/2 w-full max-w-[440px] z-20 bottom-[64px] bg-white dark:bg-dark-surface border-t border-neutral-300 dark:border-dark-line flex items-center justify-between gap-3 px-4 py-3 animate-slide-up"
+      className="fixed left-1/2 -translate-x-1/2 w-full max-w-[440px] z-20 bottom-[64px] bg-white dark:bg-dark-surface border-t border-neutral-300 dark:border-dark-line flex items-center justify-between gap-3 px-4 py-3 animate-sheet-up"
       style={{ boxShadow: '0 -6px 16px rgba(0,0,0,0.06)' }}
     >
       <div className="min-w-0">

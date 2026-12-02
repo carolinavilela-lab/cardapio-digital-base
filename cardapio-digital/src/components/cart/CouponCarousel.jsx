@@ -46,9 +46,10 @@ function CouponValidated({ onInfo, onRemove }) {
 function CouponDetailsModal({ coupon, onClose }) {
   const { text, rules } = couponDetails(coupon)
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="cupom-detalhes-titulo">
+    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-labelledby="cupom-detalhes-titulo">
       <div className="absolute inset-0 bg-black/50 animate-fade-in" onClick={onClose} />
-      <div className="relative w-full max-w-[360px] bg-white rounded-[24px] px-4 pt-8 pb-4 animate-slide-up">
+      <div className="relative w-full max-w-[440px] bg-white rounded-t-[24px] px-4 pt-3 pb-6 animate-slide-up">
+        <div className="flex justify-center pb-4"><div className="w-10 h-1 bg-neutral-300 rounded-full" /></div>
         <img src="/img/cupom-detalhes.png" alt="" className="mx-auto w-[160px] h-[160px] object-contain" />
         <h2 id="cupom-detalhes-titulo" className="mt-3 text-center font-brand font-bold text-[16px] text-neutral-900">Detalhes do cupom</h2>
         <p className="mt-4 font-brand text-[14px] leading-snug text-neutral-900">{text}</p>
