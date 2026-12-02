@@ -3,25 +3,20 @@ import { ChevronLeft, Lock, X, XCircle, MessageSquareWarning, Clock } from 'luci
 import { BottomSheet } from '../molecules/BottomSheet'
 import {
   onlyDigits, formatCardNumber, formatExpiry, formatCPF, formatPhoneBR,
-  isValidCardNumber, isValidName, expiryStatus, isValidCPF, cardBrand,
+  cardBrand,
 } from './cardValidation'
 
 const STEP_MS = 1800
 // Código que simula erro de OTP (qualquer outro passa)
 const WRONG_CODE = '000000'
 
-function IfoodPagoLogo({ className = '' }) {
-  return (
-    <span className={`inline-flex items-baseline gap-0.5 italic font-brand leading-none text-[#A6123A] ${className}`} aria-label="iFood Pago">
-      <span className="font-extrabold">ifood</span>
-      <span className="font-medium">Pago</span>
-    </span>
-  )
+function IfoodPagoLogo({ className = 'h-4' }) {
+  return <img src="/img/ifood-pago.svg" alt="iFood Pago" className={`w-auto ${className}`} />
 }
 
 function Screen({ children }) {
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-white">
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-[#1a1a1a]">
       <div className="max-w-[440px] mx-auto min-h-screen bg-white relative flex flex-col">{children}</div>
     </div>
   )
@@ -51,7 +46,7 @@ function Loader({ text, secure }) {
       </div>
       {secure && (
         <div className="border-t border-neutral-100 py-5 flex flex-col items-center gap-2">
-          <IfoodPagoLogo className="text-[18px]" />
+          <IfoodPagoLogo className="h-5" />
           <p className="font-brand text-[12px] text-neutral-700">Este ambiente é seguro e criptografado pelo iFood Pago</p>
         </div>
       )}
@@ -114,6 +109,8 @@ function OtpStep({ phone, onBack, onValid }) {
             value={code}
             onChange={(e) => change(e.target.value)}
             inputMode="numeric"
+            type="tel"
+            pattern="[0-9]*"
             autoComplete="one-time-code"
             autoFocus
             aria-label="Código de 6 dígitos"
@@ -153,6 +150,8 @@ function FormField({ label, value, onChange, onBlur, placeholder, max, error, hi
         onBlur={onBlur}
         placeholder={placeholder}
         inputMode={inputMode}
+        type={inputMode === 'numeric' ? 'tel' : 'text'}
+        pattern={inputMode === 'numeric' ? '[0-9]*' : undefined}
         className={`h-[51px] w-full px-4 rounded-lg border bg-white font-brand text-[14px] text-neutral-900 placeholder:text-neutral-700 outline-none transition-colors ${
           error ? 'border-primary' : 'border-neutral-300 focus:border-neutral-900'
         } ${uppercase ? 'uppercase' : ''}`}
@@ -177,17 +176,10 @@ function CardForm({ initial, numberError, onBack, onSubmit }) {
 
   const touch = (k) => setTouched((t) => ({ ...t, [k]: true }))
 
-  const expSt = expiryStatus(exp)
-  const errors = {
-    num: numServerError ? 'Número do cartão inválido.' : num.length > 0 && num.length < 16 ? 'Número do cartão incompleto' : null,
-    name: name && !isValidName(name) ? 'Nome do titular está incorreto' : null,
-    exp: exp && expSt === 'expired' ? 'Data expirada' : exp && expSt === 'invalid' ? 'Data inválida' : null,
-    cvv: cvv && cvv.length < 3 ? 'Código incorreto' : null,
-    cpf: cpf.length === 11 && !isValidCPF(cpf) ? 'O CPF do titular está incorreto' : cpf && cpf.length < 11 ? 'CPF incompleto' : null,
-  }
+  // Protótipo: aceita qualquer valor, só exige os campos preenchidos
+  const errors = { num: numServerError ? 'Número do cartão inválido.' : null }
   const shown = (k) => (touched[k] ? errors[k] : null)
-  const complete = num.length === 16 && name.trim() && exp.length === 4 && cvv.length === 3 && cpf.length === 11
-  const valid = complete && !Object.values(errors).some(Boolean)
+  const valid = num.length === 16 && name.trim().length > 0 && exp.length === 4 && cvv.length === 3 && cpf.length === 11
 
   const submit = () => {
     if (!valid) { setTouched({ num: true, name: true, exp: true, cvv: true, cpf: true }); return }
@@ -201,7 +193,7 @@ function CardForm({ initial, numberError, onBack, onSubmit }) {
         <span className="flex items-center gap-2 font-brand text-[12px] text-neutral-700">
           <Lock size={14} /> Ambiente seguro e criptografado
         </span>
-        <IfoodPagoLogo className="text-[13px]" />
+        <IfoodPagoLogo className="h-3.5" />
       </button>
 
       <div className="flex-1 px-4 pt-6 pb-32">
@@ -254,7 +246,7 @@ function CardForm({ initial, numberError, onBack, onSubmit }) {
         <div className="px-5 pt-2 pb-5">
           <div className="flex items-center justify-between">
             <p className="font-brand font-bold text-[16px] text-neutral-900">Pagamento seguro</p>
-            <IfoodPagoLogo className="text-[14px]" />
+            <IfoodPagoLogo className="h-4" />
           </div>
           <p className="mt-3 font-brand text-[13px] leading-snug text-neutral-700">Seus dados estão protegidos em ambiente seguro e criptografado.</p>
           <p className="mt-2 font-brand text-[13px] leading-snug text-neutral-700">Em caso do restaurante precisar cancelar seu pedido, o reembolso é automático e garantido.</p>
@@ -286,8 +278,7 @@ export function CartaoCreditoFlow({ phone, needsOtp, onCancel, onPhoneVerified, 
     if (step === 'integrating') {
       const t = setTimeout(() => {
         // "Digitou o número do cartão corretamente?" — validado na integração
-        if (!isValidCardNumber(draft.num)) { setNumberError(true); setStep('form'); return }
-        onCardSaved({
+                onCardSaved({
           id: `card-${draft.num.slice(-4)}`,
           name: cardBrand(draft.num),
           desc: `**** ${draft.num.slice(-4)}`,
